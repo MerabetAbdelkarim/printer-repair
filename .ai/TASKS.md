@@ -11,8 +11,9 @@
 - [x] Prisma for Neon: decided on the direct connection string + `connect_timeout=15` (no code change)
 - [x] Verify the production build: backend `npm run build && npm start`, frontend `npm run build` (fixed invalid-id 500s and HTML 404s found on the way)
 - [x] `frontend/vercel.json`: rewrite `/api/*` to Render and SPA fallback — **replace the placeholder Render URL** once the service exists
-- [ ] Render service: build `npm ci && npx prisma generate && npm run build`, start `npx prisma migrate deploy && npm start`; env `NODE_ENV=production`, new `JWT_SECRET`, `DATABASE_URL`, `CORS_ORIGIN`
-- [ ] Neon: create project (Postgres 18, Frankfurt), `prisma migrate deploy`, `npm run create-admin` — decided: clean database with one admin, no demo data
+- [x] Render service live (Frankfurt): build `npm ci --include=dev && npx prisma generate && npm run build`, start `npx prisma migrate deploy && npm start`
+- [x] Neon: project in Frankfurt, migrations applied, first admin created (clean database, no demo data)
+- [ ] **Reset the Neon `neondb_owner` password** (it appeared in a chat) and update `DATABASE_URL` on Render
 - [ ] Decide on Render plan (free tier sleeps after inactivity; first request is slow)
 
 ## Backlog (from the known limitations in ARCHITECTURE.md §11)

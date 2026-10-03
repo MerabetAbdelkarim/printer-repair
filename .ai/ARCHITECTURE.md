@@ -429,8 +429,8 @@ The Vite dev server proxies `/api` to `http://localhost:3001` (`vite.config.ts`)
   There is no Dockerfile or CI/CD configuration for the application itself.
 - **Hosted (Vercel + Render + Neon):** steps in README "Deployment". `frontend/vercel.json` forwards `/api/*` to the
   Render service (same origin for the browser, no CORS), falls back to `index.html` for client routes, caches
-  `/assets/*` immutably and adds `nosniff`, `X-Frame-Options: DENY` and a referrer policy. The Render URL is a
-  placeholder (`REPLACE-WITH-RENDER-SERVICE`) until the service exists.
+  `/assets/*` immutably and adds `nosniff`, `X-Frame-Options: DENY` and a referrer policy. Render service:
+  `https://printer-repair-0k8w.onrender.com` (Frankfurt); Neon project `printer-repair` (Frankfurt).
 
 ---
 

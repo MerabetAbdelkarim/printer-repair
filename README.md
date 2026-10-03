@@ -152,8 +152,8 @@ Never run `npm run seed` against the production database.
 Render environment variables: `NODE_ENV=production`, `DATABASE_URL` (Neon), `JWT_SECRET` (new, ≥ 32 random
 characters — not the local one), `TRUST_PROXY=2` (verify after the first deploy), `BACKUP_FEATURE_ENABLED=false`.
 
-After Render gives the service URL, put it in `frontend/vercel.json` in place of
-`REPLACE-WITH-RENDER-SERVICE.onrender.com`, commit, and let Vercel redeploy. The browser only talks to the
+The Render service URL (`https://printer-repair-0k8w.onrender.com`) is set in `frontend/vercel.json`; update it
+there if the service is ever recreated. The browser only talks to the
 Vercel domain; `/api/*` is forwarded to Render, so no CORS configuration is needed.
 
 ## Project Structure
