@@ -175,7 +175,8 @@ repositories are imported directly from their files.
 
 | File | Purpose |
 |---|---|
-| `README.md` | Setup and run instructions; links to `.ai/ARCHITECTURE.md` |
+| `README.md` | Setup, run and deployment instructions; links to `.ai/ARCHITECTURE.md` |
+| `frontend/vercel.json` | Vercel build settings, `/api` rewrite to Render, SPA fallback, cache and security headers |
 | `.gitignore` | Ignored files (secrets, dumps, builds, logs) |
 | `.gitattributes` | LF line endings for all text files |
 | `.ai/` | Project documentation (this folder) |

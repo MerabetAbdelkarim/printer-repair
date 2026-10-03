@@ -129,6 +129,21 @@ The frontend will start on http://localhost:5173.
 - When an admin creates an account or resets a password, a temporary password is shown once
   and the user must choose their own at next login; until then the API only allows changing it.
 
+## Deployment (Vercel + Render + Neon)
+
+| Part | Platform | Settings |
+|---|---|---|
+| Database | Neon | Create a project; copy the **direct** connection string (not the pooler) and append `&connect_timeout=15` |
+| API | Render (Web Service) | Root directory `backend` · Build `npm ci && npx prisma generate && npm run build` · Start `npx prisma migrate deploy && npm start` |
+| Frontend | Vercel | Root directory `frontend` · framework, build and output come from `frontend/vercel.json` |
+
+Render environment variables: `NODE_ENV=production`, `DATABASE_URL` (Neon), `JWT_SECRET` (new, ≥ 32 random
+characters — not the local one), `TRUST_PROXY=2` (verify after the first deploy), `BACKUP_FEATURE_ENABLED=false`.
+
+After Render gives the service URL, put it in `frontend/vercel.json` in place of
+`REPLACE-WITH-RENDER-SERVICE.onrender.com`, commit, and let Vercel redeploy. The browser only talks to the
+Vercel domain; `/api/*` is forwarded to Render, so no CORS configuration is needed.
+
 ## Project Structure
 
 ```

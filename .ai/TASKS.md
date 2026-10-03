@@ -10,7 +10,7 @@
 - [x] Rate limiting on login and change-password + `TRUST_PROXY` (set the real hop count on Render after deploying and verify `req.ip`)
 - [x] Prisma for Neon: decided on the direct connection string + `connect_timeout=15` (no code change)
 - [x] Verify the production build: backend `npm run build && npm start`, frontend `npm run build` (fixed invalid-id 500s and HTML 404s found on the way)
-- [ ] `frontend/vercel.json`: rewrite `/api/*` to the Render URL and SPA fallback to `index.html`
+- [x] `frontend/vercel.json`: rewrite `/api/*` to Render and SPA fallback — **replace the placeholder Render URL** once the service exists
 - [ ] Render service: build `npm ci && npx prisma generate && npm run build`, start `npx prisma migrate deploy && npm start`; env `NODE_ENV=production`, new `JWT_SECRET`, `DATABASE_URL`, `CORS_ORIGIN`
 - [ ] Move the data: `pg_dump` from the local container → restore into Neon
 - [ ] Decide on Render plan (free tier sleeps after inactivity; first request is slow)
