@@ -1,10 +1,9 @@
 import { Response, NextFunction } from "express";
 import { repairOrderService } from "../services";
 import { AuthenticatedRequest, RepairOrderFilters, KanbanFilters } from "../types";
+import { parseIdParam } from "../utils/params";
 
-function parseId(req: AuthenticatedRequest): number {
-  return parseInt(req.params.id as string, 10);
-}
+const parseId = parseIdParam;
 
 export const repairOrderController = {
   async findAll(req: AuthenticatedRequest, res: Response, next: NextFunction) {

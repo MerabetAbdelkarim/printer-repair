@@ -1,12 +1,9 @@
 import { Response, NextFunction } from "express";
 import { invoiceService } from "../services/invoiceService";
 import { AuthenticatedRequest } from "../types";
+import { parseIdParam } from "../utils/params";
 
-function parseId(req: AuthenticatedRequest): number {
-  const id = parseInt(req.params.id as string, 10);
-  if (isNaN(id)) throw new Error("Invalid id");
-  return id;
-}
+const parseId = parseIdParam;
 
 export const invoiceController = {
   async findAll(req: AuthenticatedRequest, res: Response, next: NextFunction) {

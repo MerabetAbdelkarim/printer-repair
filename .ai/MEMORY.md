@@ -42,6 +42,7 @@ Last updated: 2026-10-03.
 - **`Decimal` in JSON**: `prisma/client.ts` overrides `Decimal.prototype.toJSON` to return numbers; the frontend treats amounts as `number`.
 - **401 handling** (`services/api.ts`): 401 from `/auth/login` is passed through; other 401 → `/login?session=expired`; 403 `PASSWORD_CHANGE_REQUIRED` → `/change-password`.
 - **`authenticate` is async** and sets `req.user` from the database (role included), not from the token.
+- **Route ids**: always `parseIdParam(req)` from `utils/params.ts` — a bare `parseInt` lets `abc` reach Prisma as `NaN` (500) and turns `12abc` into 12.
 - **Express 4 + async middleware**: pass errors with `next(err)`; a thrown error in an async function is not caught.
 - **Dev ports**: backend 3001, frontend 5173 (Vite proxies `/api`); `VITE_API_URL` is unused.
 - **`trust proxy` is a hop count from `TRUST_PROXY`, never `true`** — `true` trusts any client-sent `X-Forwarded-For` and lets attackers bypass the login rate limit.

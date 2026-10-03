@@ -26,6 +26,9 @@ migration (`backend/backups/manual_before_*.sql`).
 - Invoice preview rounds like the server; amounts always shown with 2 decimals; amount in words computed in whole cents.
 
 ### Hosting preparation
+- Production build verified: backend `npm run build` + `node dist/server.js` with `NODE_ENV=production` (paths to `.env`/backups resolve from `dist/`, error details hidden); frontend `npm run build` served with `vite preview` and checked in a browser (no JS errors, data pages load).
+- Fixes found by that check: strict route-id parsing (`utils/params.ts`, used by all controllers) so invalid ids return 400 instead of 500; JSON 404 for unknown `/api` paths instead of Express's HTML page.
+- Neon: direct connection string with `connect_timeout=15`, no pooler (see DECISIONS.md).
 - Login and change-password rate limiting (`express-rate-limit`, new `middleware/rateLimit.ts`); `TRUST_PROXY` setting for `app.set("trust proxy")`; translated 429 message on the login and password forms. Verified: blocking after 5 failures, correct password refused while blocked, successful logins never counted, spoofed `X-Forwarded-For` does not bypass the limit.
 - Backup feature behind `BACKUP_FEATURE_ENABLED` (default off): routes return 404 except `GET /api/backups/feature`, scheduler not started, Settings section hidden. Files: `config/backup.ts`, `routes/backupRoutes.ts`, `scheduler/backupScheduler.ts`, `.env.example`, `frontend/src/services/backupService.ts`, `frontend/src/pages/SettingsPage.tsx`.
 

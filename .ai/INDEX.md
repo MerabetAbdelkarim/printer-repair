@@ -92,6 +92,7 @@ repositories are imported directly from their files.
 | `src/types/index.ts` | `Role`, `InvoiceStatus`, `JwtPayload`, `AuthenticatedRequest`, input and filter types |
 | `src/utils/errors.ts` | `AppError` (with `details`), BadRequest, Unauthorized, Forbidden, NotFound, Conflict |
 | `src/utils/numbering.ts` | `lockNumbering`, `nextNumber`, `NUMBERING_LOCKS` |
+| `src/utils/params.ts` | `parseIdParam` — strict positive-integer route ids (400 otherwise) |
 | `src/utils/password.ts` | `generateTemporaryPassword` (no look-alike characters) |
 
 ---

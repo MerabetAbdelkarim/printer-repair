@@ -1,10 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import { userService } from "../services";
 import { AuthenticatedRequest } from "../types";
+import { parseIdParam } from "../utils/params";
 
-function parseId(req: Request): number {
-  return parseInt(req.params.id as string, 10);
-}
+const parseId = parseIdParam;
 
 export const userController = {
   async findAll(req: Request, res: Response, next: NextFunction) {

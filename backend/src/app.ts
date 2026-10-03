@@ -21,6 +21,11 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", routes);
 
+// Unknown API paths answer in the API's JSON format instead of Express's HTML page
+app.use("/api", (_req, res) => {
+  res.status(404).json({ success: false, message: "Endpoint not found" });
+});
+
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });

@@ -1,6 +1,7 @@
 import { Response, NextFunction } from "express";
 import { backupService } from "../services/backupService";
 import { AuthenticatedRequest } from "../types";
+import { parseIdParam } from "../utils/params";
 
 export const backupController = {
   async create(req: AuthenticatedRequest, res: Response, next: NextFunction) {
@@ -35,7 +36,7 @@ export const backupController = {
 
   async getById(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      const id = parseInt(String(req.params.id), 10);
+      const id = parseIdParam(req);
       const result = await backupService.getBackup(id);
       res.status(200).json({
         success: true,
@@ -73,7 +74,7 @@ export const backupController = {
 
   async delete(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      const id = parseInt(String(req.params.id), 10);
+      const id = parseIdParam(req);
       await backupService.deleteBackup(id, req.user!.userId);
       res.status(200).json({
         success: true,

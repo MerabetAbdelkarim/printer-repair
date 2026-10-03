@@ -123,3 +123,8 @@
 - **Impact**: Normal users are never throttled; a blocked account answers 429 even to the right password. Counters reset on restart and are per instance — move to a shared store (e.g. Redis) if the API ever runs on several instances.
 - **Alternatives considered**: account lockout in the database (lets an attacker lock real users out deliberately).
 
+## 2026-10-03 — Neon direct connection (no pooler)
+- **Decision**: `DATABASE_URL` uses Neon's direct connection string with `connect_timeout=15`; no `directUrl` / PgBouncer setup.
+- **Reason**: The API is one long-running Render instance whose Prisma pool keeps a handful of connections; a pooler mainly helps serverless workloads with many short-lived connections, and with Prisma 5 it needs `pgbouncer=true` plus a second URL for migrations.
+- **Impact**: No schema or code change; one variable per environment. The advisory-lock numbering works with either connection type. Revisit if the API is scaled to several instances.
+

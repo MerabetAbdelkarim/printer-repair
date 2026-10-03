@@ -148,6 +148,9 @@ Custom errors in `utils/errors.ts` (`AppError` with `statusCode` and optional `d
 | Prisma `P2003` (FK restrict) | 409 "This record is linked to other records and cannot be deleted" |
 | anything else | 500 (message hidden in production) |
 
+Route ids are parsed strictly with `utils/params.ts` `parseIdParam` (`abc`, `12abc`, `0`, `-1` → 400 "Invalid id").
+Unknown paths under `/api` return JSON 404 `{ success: false, message: "Endpoint not found" }`.
+
 ---
 
 ## 5. Business rules
@@ -390,7 +393,7 @@ Axios instance with base URL `/api` and `Authorization: Bearer <token>`. Respons
 |---|---|---|
 | `PORT` | 3001 | API port |
 | `NODE_ENV` | development | hides error details in production |
-| `DATABASE_URL` | — | PostgreSQL connection string |
+| `DATABASE_URL` | — | PostgreSQL connection string. Neon: use the **direct** (non-pooler) string and add `connect_timeout=15` for cold starts, e.g. `…neon.tech/db?sslmode=require&connect_timeout=15` |
 | `JWT_SECRET` | **required** | ≥ 32 random chars; startup fails otherwise |
 | `JWT_EXPIRES_IN` | 8h | token lifetime |
 | `CORS_ORIGIN` | http://localhost:5173 | allowed browser origin |
