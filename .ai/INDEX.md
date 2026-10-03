@@ -88,6 +88,7 @@ repositories are imported directly from their files.
 |---|---|
 | `src/scheduler/backupScheduler.ts` | `startAutoBackup()` — node-cron job (daily/weekly/monthly) + retention |
 | `src/prisma/client.ts` | Prisma client singleton; `Decimal.prototype.toJSON` returns numbers |
+| `src/prisma/createAdmin.ts` | `npm run create-admin`: first ADMIN on an empty database, temporary password printed once; no-op if the user exists |
 | `src/prisma/seed.ts` + `seed/*.ts` | Demo data: users (random or env passwords, printed once), customers, printers, repair orders |
 | `src/types/index.ts` | `Role`, `InvoiceStatus`, `JwtPayload`, `AuthenticatedRequest`, input and filter types |
 | `src/utils/errors.ts` | `AppError` (with `details`), BadRequest, Unauthorized, Forbidden, NotFound, Conflict |

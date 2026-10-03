@@ -137,6 +137,18 @@ The frontend will start on http://localhost:5173.
 | API | Render (Web Service) | Root directory `backend` · Build `npm ci && npx prisma generate && npm run build` · Start `npx prisma migrate deploy && npm start` |
 | Frontend | Vercel | Root directory `frontend` · framework, build and output come from `frontend/vercel.json` |
 
+First admin on the new database (run locally, with the Neon URL only in this terminal session):
+
+```powershell
+cd backend
+$env:DATABASE_URL = "<Neon direct connection string>"
+npx prisma migrate deploy      # creates the tables
+npm run create-admin           # prints a temporary password once (ADMIN_USERNAME / ADMIN_FULLNAME optional)
+Remove-Item Env:DATABASE_URL   # back to the local database
+```
+
+Never run `npm run seed` against the production database.
+
 Render environment variables: `NODE_ENV=production`, `DATABASE_URL` (Neon), `JWT_SECRET` (new, ≥ 32 random
 characters — not the local one), `TRUST_PROXY=2` (verify after the first deploy), `BACKUP_FEATURE_ENABLED=false`.
 

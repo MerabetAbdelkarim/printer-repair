@@ -12,7 +12,7 @@
 - [x] Verify the production build: backend `npm run build && npm start`, frontend `npm run build` (fixed invalid-id 500s and HTML 404s found on the way)
 - [x] `frontend/vercel.json`: rewrite `/api/*` to Render and SPA fallback — **replace the placeholder Render URL** once the service exists
 - [ ] Render service: build `npm ci && npx prisma generate && npm run build`, start `npx prisma migrate deploy && npm start`; env `NODE_ENV=production`, new `JWT_SECRET`, `DATABASE_URL`, `CORS_ORIGIN`
-- [ ] Move the data: `pg_dump` from the local container → restore into Neon
+- [ ] Neon: create project (Postgres 18, Frankfurt), `prisma migrate deploy`, `npm run create-admin` — decided: clean database with one admin, no demo data
 - [ ] Decide on Render plan (free tier sleeps after inactivity; first request is slow)
 
 ## Backlog (from the known limitations in ARCHITECTURE.md §11)

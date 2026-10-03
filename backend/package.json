@@ -10,7 +10,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:push": "prisma db push",
     "prisma:studio": "prisma studio",
-    "seed": "tsx src/prisma/seed.ts"
+    "seed": "tsx src/prisma/seed.ts",
+    "create-admin": "tsx src/prisma/createAdmin.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

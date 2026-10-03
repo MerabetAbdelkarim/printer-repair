@@ -26,6 +26,8 @@ migration (`backend/backups/manual_before_*.sql`).
 - Invoice preview rounds like the server; amounts always shown with 2 decimals; amount in words computed in whole cents.
 
 ### Hosting preparation
+- `npm run create-admin` (`src/prisma/createAdmin.ts`) for the first admin on a fresh database. Verified on an empty database: all 11 migrations apply and the result matches `schema.prisma` exactly; a second run changes nothing.
+- Code pushed to the private GitHub repository `MerabetAbdelkarim/printer-repair` (no `.env`, dumps or builds on the remote — checked).
 - `frontend/vercel.json` (API rewrite to Render — placeholder URL until the service exists —, SPA fallback, immutable asset caching, security headers) and a Deployment section in the README.
 - Production build verified: backend `npm run build` + `node dist/server.js` with `NODE_ENV=production` (paths to `.env`/backups resolve from `dist/`, error details hidden); frontend `npm run build` served with `vite preview` and checked in a browser (no JS errors, data pages load).
 - Fixes found by that check: strict route-id parsing (`utils/params.ts`, used by all controllers) so invalid ids return 400 instead of 500; JSON 404 for unknown `/api` paths instead of Express's HTML page.
