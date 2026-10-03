@@ -26,6 +26,7 @@ migration (`backend/backups/manual_before_*.sql`).
 - Invoice preview rounds like the server; amounts always shown with 2 decimals; amount in words computed in whole cents.
 
 ### Hosting preparation
+- `framer-motion` 11.11.11 → 11.18.2: the old version declares React 18 only, so a clean `npm install` (as on Vercel) failed with ERESOLVE against React 19. 11.18 supports `^18 || ^19`. Verified with a clean install + build and the Chakra dialogs in a browser.
 - `npm run create-admin` (`src/prisma/createAdmin.ts`) for the first admin on a fresh database. Verified on an empty database: all 11 migrations apply and the result matches `schema.prisma` exactly; a second run changes nothing.
 - Code pushed to the private GitHub repository `MerabetAbdelkarim/printer-repair` (no `.env`, dumps or builds on the remote — checked).
 - `frontend/vercel.json` (API rewrite to Render — placeholder URL until the service exists —, SPA fallback, immutable asset caching, security headers) and a Deployment section in the README.

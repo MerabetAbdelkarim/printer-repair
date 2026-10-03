@@ -47,6 +47,7 @@ Last updated: 2026-10-03.
 - **Dev ports**: backend 3001, frontend 5173 (Vite proxies `/api`); `VITE_API_URL` is unused.
 - **`trust proxy` is a hop count from `TRUST_PROXY`, never `true`** — `true` trusts any client-sent `X-Forwarded-For` and lets attackers bypass the login rate limit.
 - **Rate-limit counters are in memory** — restarting the server clears them; testing repeatedly from one IP can lock you out for 15 minutes (restart to reset).
+- **Peer dependencies are enforced on clean installs** (Vercel, Render): a local `node_modules` can hide ERESOLVE conflicts. Before deploying a dependency change, test `npm install` + build in an empty folder. `framer-motion` must stay ≥ 11.18 for React 19.
 - **Startup fails without a strong `JWT_SECRET`** (≥ 32 chars, not a placeholder).
 
 ## Important Modules
