@@ -29,12 +29,13 @@ export const loginPerIpLimiter = rateLimit({
   limit: 20,
 });
 
-// Guessing one account's password
+// Guessing one account's password. Keyed by username only, from any address: client IPs can be spoofed
+// when the API is reached without going through every expected proxy, a username cannot.
+// Trade-off: someone who knows a username can lock that account's logins for the window.
 export const loginPerAccountLimiter = rateLimit({
   ...common,
-  limit: 5,
-  keyGenerator: (req) =>
-    `${ipKeyGenerator(req.ip ?? "")}:${String(req.body?.username ?? "").trim().toLowerCase()}`,
+  limit: 10,
+  keyGenerator: (req) => `account:${String(req.body?.username ?? "").trim().toLowerCase()}`,
 });
 
 // Guessing the current password from a stolen session

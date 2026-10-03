@@ -19,15 +19,8 @@ app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api", routes);
-
-// Unknown API paths answer in the API's JSON format instead of Express's HTML page
-app.use("/api", (_req, res) => {
-  res.status(404).json({ success: false, message: "Endpoint not found" });
-});
-
 // clientIp is the caller's own address as the API resolves it (TRUST_PROXY) — used to verify the proxy setup
-app.get("/health", (req, res) => {
+const health: express.RequestHandler = (req, res) => {
   res.json({
     status: "ok",
     timestamp: new Date().toISOString(),
@@ -36,6 +29,17 @@ app.get("/health", (req, res) => {
     trustProxy: config.trustProxy,
     forwardedFor: req.headers["x-forwarded-for"] ?? null,
   });
+};
+
+// /api/health is the same check reachable through the Vercel /api rewrite
+app.get("/health", health);
+app.get("/api/health", health);
+
+app.use("/api", routes);
+
+// Unknown API paths answer in the API's JSON format instead of Express's HTML page
+app.use("/api", (_req, res) => {
+  res.status(404).json({ success: false, message: "Endpoint not found" });
 });
 
 app.use(errorHandler);
