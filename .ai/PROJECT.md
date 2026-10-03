@@ -34,7 +34,7 @@ Accounts created or reset by an admin get a temporary password that must be chan
 |---|---|---|
 | Runtime / build | Node.js ≥ 18, tsx 4 (dev), tsc | Vite 6 |
 | Language | TypeScript 5.6 (strict) | TypeScript 5.6 (strict) |
-| Framework | Express 4.21 | React 19, React Router 7 |
+| Framework | Express 4.21 | React 18.3, React Router 7 |
 | Data | Prisma 5.22, PostgreSQL ≥ 14 | TanStack Query 5, Axios 1.7 |
 | Validation | Zod 3.23 | React Hook Form 7 + Zod 3.23 |
 | Auth | jsonwebtoken 9, bcrypt 5 | token in localStorage |

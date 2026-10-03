@@ -128,3 +128,8 @@
 - **Reason**: The API is one long-running Render instance whose Prisma pool keeps a handful of connections; a pooler mainly helps serverless workloads with many short-lived connections, and with Prisma 5 it needs `pgbouncer=true` plus a second URL for migrations.
 - **Impact**: No schema or code change; one variable per environment. The advisory-lock numbering works with either connection type. Revisit if the API is scaled to several instances.
 
+## 2026-10-03 — React 18 instead of the React 19 release candidate
+- **Decision**: Frontend on React 18.3 (`react`, `react-dom`, `@types/*`), made by the user while fixing the Vercel install.
+- **Reason**: The project was on `19.0.0-rc`; Chakra UI 2 targets React 18, and the code uses no React 19-only feature.
+- **Impact**: None functionally (verified in a browser). Moving to React 19 later requires `framer-motion` ≥ 11.18 and a check of Chakra UI 2 compatibility.
+

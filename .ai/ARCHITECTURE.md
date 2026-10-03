@@ -37,7 +37,7 @@ manage worker accounts. The UI is Arabic-first (RTL, Cairo font) with an English
 | Layer | Technology |
 |---|---|
 | Backend | Node.js ≥ 18, Express 4, TypeScript (strict), Prisma 5.22, PostgreSQL, Zod, JWT (jsonwebtoken), bcrypt (12 rounds), helmet, cors, morgan, node-cron, tsx (dev runner) |
-| Frontend | React 19, Vite 6, TypeScript (strict), Chakra UI 2, React Router 7, TanStack Query 5, React Hook Form + Zod, Axios, i18next, dnd-kit (Kanban), jsPDF + html2canvas (printing), react-icons (Feather) |
+| Frontend | React 18.3, Vite 6, TypeScript (strict), Chakra UI 2, React Router 7, TanStack Query 5, React Hook Form + Zod, Axios, i18next, dnd-kit (Kanban), jsPDF + html2canvas (printing), react-icons (Feather) |
 
 ---
 

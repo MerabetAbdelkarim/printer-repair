@@ -7,7 +7,7 @@ For the architecture, business rules and API reference, see [.ai/ARCHITECTURE.md
 ## Tech Stack
 
 ### Frontend
-- React 19
+- React 18
 - Vite
 - TypeScript
 - Chakra UI (v3)

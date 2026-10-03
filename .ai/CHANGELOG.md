@@ -26,6 +26,7 @@ migration (`backend/backups/manual_before_*.sql`).
 - Invoice preview rounds like the server; amounts always shown with 2 decimals; amount in words computed in whole cents.
 
 ### Hosting preparation
+- React 19.0.0-rc → **18.3.1** (commit `188ae0d`, by the user): React 18 is the version Chakra UI 2 is built for, and the code uses no React 19-only API. Re-verified on React 18: type-check, delete dialog, Kanban board, invoice modal — no JS errors.
 - `framer-motion` 11.11.11 → 11.18.2: the old version declares React 18 only, so a clean `npm install` (as on Vercel) failed with ERESOLVE against React 19. 11.18 supports `^18 || ^19`. Verified with a clean install + build and the Chakra dialogs in a browser.
 - `npm run create-admin` (`src/prisma/createAdmin.ts`) for the first admin on a fresh database. Verified on an empty database: all 11 migrations apply and the result matches `schema.prisma` exactly; a second run changes nothing.
 - Code pushed to the private GitHub repository `MerabetAbdelkarim/printer-repair` (no `.env`, dumps or builds on the remote — checked).
