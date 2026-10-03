@@ -28,7 +28,14 @@ app.use("/api", (_req, res) => {
 
 // clientIp is the caller's own address as the API resolves it (TRUST_PROXY) — used to verify the proxy setup
 app.get("/health", (req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString(), clientIp: req.ip });
+  res.json({
+    status: "ok",
+    timestamp: new Date().toISOString(),
+    clientIp: req.ip,
+    // TEMPORARY diagnostics for the proxy setup — remove once TRUST_PROXY is verified
+    trustProxy: config.trustProxy,
+    forwardedFor: req.headers["x-forwarded-for"] ?? null,
+  });
 });
 
 app.use(errorHandler);
