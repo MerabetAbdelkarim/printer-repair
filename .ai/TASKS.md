@@ -14,7 +14,9 @@
 - [x] Render service live (Frankfurt): build `npm ci --include=dev && npx prisma generate && npm run build`, start `npx prisma migrate deploy && npm start`
 - [x] Neon: project in Frankfurt, migrations applied, first admin created (clean database, no demo data)
 - [ ] **Reset the Neon `neondb_owner` password** (it appeared in a chat) and update `DATABASE_URL` on Render
+- [x] Site live: https://printer-repair-alpha.vercel.app — first admin login done (2026-10-03)
 - [ ] Decide on Render plan (free tier sleeps after inactivity; first request is slow)
+- [ ] Create the workers' accounts from the Workers page
 
 ## Backlog (from the known limitations in ARCHITECTURE.md §11)
 
