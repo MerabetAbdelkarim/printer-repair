@@ -27,7 +27,20 @@ function requireJwtSecret(): string {
   return secret;
 }
 
+// Number of reverse proxies in front of the API (e.g. Vercel rewrite + Render = 2), so req.ip is the client.
+// Never "true": that would trust any X-Forwarded-For header a client sends and defeat rate limiting.
+function parseTrustProxy(): number | false {
+  const value = process.env.TRUST_PROXY?.trim();
+  if (!value || value === "false" || value === "0") return false;
+  const hops = parseInt(value, 10);
+  if (isNaN(hops) || hops < 0) {
+    throw new Error("TRUST_PROXY must be the number of proxies in front of the API (e.g. 1 or 2)");
+  }
+  return hops;
+}
+
 export const config = {
+  trustProxy: parseTrustProxy(),
   port: parseInt(process.env.PORT || "3001", 10),
   jwtSecret: requireJwtSecret(),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "8h",

@@ -36,6 +36,7 @@ Barrel `index.ts` files only re-export their directory and are omitted unless no
 | File | Exports | Purpose |
 |---|---|---|
 | `auth.ts` | `authenticate`, `authorize` | JWT check + live user lookup (active, role, forced password change gate); role gate |
+| `rateLimit.ts` | `loginPerIpLimiter`, `loginPerAccountLimiter`, `changePasswordLimiter` | Failed-attempt limits (429 `TOO_MANY_ATTEMPTS`) |
 | `validate.ts` | `validate(schema)` | Parse `req.body` with Zod; 400 on failure |
 | `errorHandler.ts` | `errorHandler` | AppError / ZodError / Prisma P2002, P2003 → JSON response |
 

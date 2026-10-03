@@ -7,7 +7,7 @@
 ## Hosting preparation (Vercel + Render + Neon)
 
 - [x] Backup feature switchable and off by default (Neon backups instead)
-- [ ] Rate limiting on `POST /api/auth/login` (brute-force protection) + `app.set("trust proxy", 1)` behind Render's proxy
+- [x] Rate limiting on login and change-password + `TRUST_PROXY` (set the real hop count on Render after deploying and verify `req.ip`)
 - [ ] Prisma for Neon: pooled `DATABASE_URL` + `directUrl` for migrations
 - [ ] Verify the production build: backend `npm run build && npm start`, frontend `npm run build`
 - [ ] `frontend/vercel.json`: rewrite `/api/*` to the Render URL and SPA fallback to `index.html`

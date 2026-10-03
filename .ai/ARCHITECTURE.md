@@ -106,6 +106,10 @@ Request
 
 - `POST /api/auth/login` verifies bcrypt hash; inactive accounts are refused.
   Returns `{ token, user }`; `user.mustChangePassword` tells the client to force a password change.
+- **Rate limiting** (`middleware/rateLimit.ts`, express-rate-limit, in-memory, 15-minute window, only failed
+  responses count): login 5 failures per IP + username and 20 per IP; change-password 5 failures per user.
+  Over the limit → 429 `{ data: { code: "TOO_MANY_ATTEMPTS" } }`, even for a correct password.
+  `req.ip` comes from `TRUST_PROXY` hops (never `true`), so a spoofed `X-Forwarded-For` cannot reset the counters.
 - JWT (HS256) payload `{ userId, role, username }`, lifetime `JWT_EXPIRES_IN` (default 8h), no refresh tokens.
 - **`JWT_SECRET` is mandatory**: the server refuses to start if it is missing, shorter than 32 characters,
   or a known published placeholder (`config/index.ts`).
@@ -390,6 +394,7 @@ Axios instance with base URL `/api` and `Authorization: Bearer <token>`. Respons
 | `JWT_SECRET` | **required** | ≥ 32 random chars; startup fails otherwise |
 | `JWT_EXPIRES_IN` | 8h | token lifetime |
 | `CORS_ORIGIN` | http://localhost:5173 | allowed browser origin |
+| `TRUST_PROXY` | (off) | number of reverse proxies in front of the API (hosted: 2 for Vercel rewrite + Render — verify) |
 | `BACKUP_FEATURE_ENABLED` | false | enable the whole backup feature (local Docker database only) |
 | `BACKUP_AUTO_ENABLED` | false | enable scheduled backups (requires the feature) |
 | `BACKUP_AUTO_FREQUENCY` | daily | daily / weekly / monthly |
@@ -424,6 +429,7 @@ The Vite dev server proxies `/api` to `http://localhost:3001` (`vite.config.ts`)
 
 ## 11. Known limitations
 
+- Rate-limit counters are in memory: they reset on restart and are not shared between several API instances.
 - No automated test suite; changes are verified with ad-hoc API and browser scripts.
 - No refresh tokens; sessions last `JWT_EXPIRES_IN`.
 - The repair order records who created it (`createdBy`) but not the assigned technician.

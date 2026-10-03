@@ -65,6 +65,8 @@ export function LoginPage() {
       const message: string | undefined = err?.response?.data?.message;
       if (!err?.response) {
         setError(t("login.serverUnreachable"));
+      } else if (status === 429) {
+        setError(t("login.tooManyAttempts"));
       } else if (status === 401 && message === "Account is disabled") {
         setError(t("login.accountDisabled"));
       } else if (status === 401) {

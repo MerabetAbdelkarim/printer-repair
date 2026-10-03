@@ -436,5 +436,6 @@
   "workers.tempPasswordNote": "They will be asked to choose a new password at first login.",
   "workers.copy": "Copy",
   "workers.copied": "Copied",
-  "workers.done": "Done"
+  "workers.done": "Done",
+  "login.tooManyAttempts": "Too many failed attempts. Please wait 15 minutes and try again."
 }

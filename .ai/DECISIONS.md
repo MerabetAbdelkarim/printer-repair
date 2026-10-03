@@ -117,3 +117,9 @@
 - **Reason**: In-app backups run `docker exec` against a local PostgreSQL container, which does not exist on Render, and Render's free-tier disk is wiped on every deploy, so dump files would be lost.
 - **Impact**: The code is kept and can be re-enabled locally (`BACKUP_FEATURE_ENABLED=true`). Re-enabling it in production would need `pg_dump` over `DATABASE_URL` and external file storage (e.g. Cloudflare R2 / S3).
 
+## 2026-10-03 — Login rate limiting
+- **Decision**: express-rate-limit with in-memory counters, counting failed responses only: login 5 per IP+username and 20 per IP, change-password 5 per user, per 15 minutes. `trust proxy` set from `TRUST_PROXY` as a hop count.
+- **Reason**: Once hosted, nothing stopped unlimited password guessing.
+- **Impact**: Normal users are never throttled; a blocked account answers 429 even to the right password. Counters reset on restart and are per instance — move to a shared store (e.g. Redis) if the API ever runs on several instances.
+- **Alternatives considered**: account lockout in the database (lets an attacker lock real users out deliberately).
+

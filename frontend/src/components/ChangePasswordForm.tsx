@@ -104,7 +104,9 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
       {mutation.isError && (
         <Alert status="error" borderRadius="md" mb={4}>
           <AlertIcon />
-          {(mutation.error as any)?.response?.data?.message || t("customerForm.generalError")}
+          {(mutation.error as any)?.response?.status === 429
+            ? t("login.tooManyAttempts")
+            : (mutation.error as any)?.response?.data?.message || t("customerForm.generalError")}
         </Alert>
       )}
 

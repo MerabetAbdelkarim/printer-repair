@@ -26,6 +26,7 @@ migration (`backend/backups/manual_before_*.sql`).
 - Invoice preview rounds like the server; amounts always shown with 2 decimals; amount in words computed in whole cents.
 
 ### Hosting preparation
+- Login and change-password rate limiting (`express-rate-limit`, new `middleware/rateLimit.ts`); `TRUST_PROXY` setting for `app.set("trust proxy")`; translated 429 message on the login and password forms. Verified: blocking after 5 failures, correct password refused while blocked, successful logins never counted, spoofed `X-Forwarded-For` does not bypass the limit.
 - Backup feature behind `BACKUP_FEATURE_ENABLED` (default off): routes return 404 except `GET /api/backups/feature`, scheduler not started, Settings section hidden. Files: `config/backup.ts`, `routes/backupRoutes.ts`, `scheduler/backupScheduler.ts`, `.env.example`, `frontend/src/services/backupService.ts`, `frontend/src/pages/SettingsPage.tsx`.
 
 ### Housekeeping

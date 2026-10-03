@@ -436,5 +436,6 @@
   "workers.tempPasswordNote": "سيُطلب منه اختيار كلمة مرور جديدة عند أول دخول.",
   "workers.copy": "نسخ",
   "workers.copied": "تم النسخ",
-  "workers.done": "تم"
+  "workers.done": "تم",
+  "login.tooManyAttempts": "محاولات فاشلة كثيرة. انتظر 15 دقيقة ثم حاول مرة أخرى."
 }
