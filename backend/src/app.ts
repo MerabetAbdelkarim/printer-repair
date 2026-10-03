@@ -19,16 +19,8 @@ app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// clientIp is the caller's own address as the API resolves it (TRUST_PROXY) — used to verify the proxy setup
-const health: express.RequestHandler = (req, res) => {
-  res.json({
-    status: "ok",
-    timestamp: new Date().toISOString(),
-    clientIp: req.ip,
-    // TEMPORARY diagnostics for the proxy setup — remove once TRUST_PROXY is verified
-    trustProxy: config.trustProxy,
-    forwardedFor: req.headers["x-forwarded-for"] ?? null,
-  });
+const health: express.RequestHandler = (_req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
 };
 
 // /api/health is the same check reachable through the Vercel /api rewrite

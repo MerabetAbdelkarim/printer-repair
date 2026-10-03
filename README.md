@@ -150,7 +150,7 @@ Remove-Item Env:DATABASE_URL   # back to the local database
 Never run `npm run seed` against the production database.
 
 Render environment variables: `NODE_ENV=production`, `DATABASE_URL` (Neon), `JWT_SECRET` (new, ≥ 32 random
-characters — not the local one), `TRUST_PROXY=2` (verify after the first deploy), `BACKUP_FEATURE_ENABLED=false`.
+characters — not the local one), `TRUST_PROXY=3` (Cloudflare → Render load balancer → Render proxy; measured), `BACKUP_FEATURE_ENABLED=false`.
 
 The Render service URL (`https://printer-repair-0k8w.onrender.com`) is set in `frontend/vercel.json`; update it
 there if the service is ever recreated. The browser only talks to the
