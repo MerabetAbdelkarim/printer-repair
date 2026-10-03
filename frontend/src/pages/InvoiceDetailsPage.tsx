@@ -1,0 +1,246 @@
+import { useState, useEffect } from "react";
+import { Box, Text, HStack, Button, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Select } from "@chakra-ui/react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { FiArrowRight } from "react-icons/fi";
+import { invoiceService } from "../services/invoiceService";
+import { useTranslation } from "react-i18next";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+
+function numberToFrenchWords(n: number): string {
+  if (n === 0) return "Zéro";
+  const units = ["", "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze", "Treize", "Quatorze", "Quinze", "Seize", "Dix-Sept", "Dix-Huit", "Dix-Neuf"];
+  const tens = ["", "", "Vingt", "Trente", "Quarante", "Cinquante", "Soixante", "Soixante", "Quatre-Vingt", "Quatre-Vingt"];
+  function under1000(num: number): string {
+    let s = "";
+    if (num >= 100) {
+      const c = Math.floor(num / 100);
+      s += (c === 1 ? "Cent" : units[c] + " Cent");
+      num %= 100;
+      if (num > 0) s += " ";
+    }
+    if (num >= 20) {
+      if (num < 70) {
+        const t = Math.floor(num / 10);
+        const u = num % 10;
+        s += tens[t];
+        if (u === 1 && t !== 8) s += " et Un";
+        else if (u > 0) s += " " + units[u];
+      } else if (num < 80) {
+        s += "Soixante";
+        const r = num - 60;
+        if (r === 1) s += " et Un";
+        else if (r > 0) s += " " + (r < 20 ? units[r] : tens[Math.floor(r / 10)] + (r % 10 ? " " + units[r % 10] : ""));
+      } else {
+        const r = num - 80;
+        s += "Quatre-Vingt";
+        if (r > 0) s += " " + (r < 20 ? units[r] : tens[Math.floor(r / 10)] + (r % 10 ? " " + units[r % 10] : ""));
+      }
+    } else if (num > 0) {
+      s += units[num];
+    }
+    return s.trim();
+  }
+  let res = "";
+  const thousands = Math.floor(n / 1000);
+  const rest = n % 1000;
+  if (thousands > 0) {
+    if (thousands === 1) res += "Mille";
+    else res += under1000(thousands) + " Mille";
+    if (rest > 0) res += " " + under1000(rest);
+  } else {
+    res = under1000(rest);
+  }
+  return res;
+}
+
+function formatMoney(v: number): string {
+  return v.toLocaleString("fr-DZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+export function InvoiceDetailsPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+
+  const { data: inv, isPending } = useQuery({
+    queryKey: ["invoice", id],
+    queryFn: () => invoiceService.findById(Number(id)),
+    enabled: !!id,
+  });
+
+  const statusMut = useMutation({
+    mutationFn: (status: string) => invoiceService.updateStatus(Number(id), status),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["invoice", id] }),
+  });
+
+  // Auto-generate PDF preview and display as browser PDF
+  useEffect(() => {
+    if (!inv) return;
+    let url: string | null = null;
+    const gen = async () => {
+      // wait for DOM to render the hidden invoice element
+      await new Promise((r) => setTimeout(r, 300));
+      const el = document.getElementById("invoice-print-source");
+      if (!el) return;
+      const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pdfW = pdf.internal.pageSize.getWidth();
+      const pdfH = pdf.internal.pageSize.getHeight();
+      const imgW = pdfW - 10;
+      const imgH = (canvas.height * imgW) / canvas.width;
+      if (imgH > pdfH - 10) {
+        const scale = (pdfH - 10) / imgH;
+        const w = imgW * scale;
+        const h = pdfH - 10;
+        const x = (pdfW - w) / 2;
+        pdf.addImage(imgData, "PNG", x, 5, w, h);
+      } else {
+        pdf.addImage(imgData, "PNG", 5, 5, imgW, imgH);
+      }
+      const blob = pdf.output("blob");
+      url = URL.createObjectURL(blob);
+      setPdfUrl(url);
+    };
+    gen();
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [inv]);
+
+  if (isPending) return <Flex justify="center" py={20}><Spinner /></Flex>;
+  if (!inv) return <Text>{t("invoices.notFound")}</Text>;
+
+  // Work in whole cents to avoid float drift (e.g. 21.11 - 21 = 0.10999...)
+  const totalCents = Math.round(inv.total * 100);
+  const integerPart = Math.floor(totalCents / 100);
+  const centimes = totalCents % 100;
+  const frenchWords = numberToFrenchWords(integerPart);
+  const amountInWords = `${frenchWords} Dinars Algérien${centimes > 0 ? ` et ${centimes.toString().padStart(2, "0")} centimes` : ""} (${formatMoney(inv.total)} DA)`;
+
+  return (
+    <Box>
+      <HStack justify="space-between" mb={4} className="no-print">
+        <Button size="sm" variant="ghost" leftIcon={<FiArrowRight />} onClick={() => navigate("/invoices")}>
+          {t("invoices.backToList")}
+        </Button>
+        <Select value={inv.status} onChange={(e) => statusMut.mutate(e.target.value)} size="sm" maxW="160px">
+          <option value="DRAFT">{t("invoices.status.DRAFT")}</option>
+          <option value="SENT">{t("invoices.status.SENT")}</option>
+          <option value="PAID">{t("invoices.status.PAID")}</option>
+          <option value="OVERDUE">{t("invoices.status.OVERDUE")}</option>
+          <option value="CANCELLED">{t("invoices.status.CANCELLED")}</option>
+        </Select>
+      </HStack>
+
+      {/* PDF Viewer - browser native - full width, no side gaps */}
+      <Box bg="#323639" mx={-8} mt={-2} mb={-8} minH="calc(100vh - 80px)">
+        {!pdfUrl ? (
+          <Flex justify="center" align="center" h="60vh">
+            <Spinner size="lg" color="white" />
+            <Text color="white" ms={3} fontSize="sm">جاري توليد PDF...</Text>
+          </Flex>
+        ) : (
+          <iframe src={pdfUrl} title="Facture PDF" style={{ width: "100%", height: "calc(100vh - 80px)", border: "none", display: "block" }} />
+        )}
+      </Box>
+
+      {/* Hidden source for rendering to PDF - LTR because invoice is French */}
+      <Box position="absolute" left="-9999px" top="-9999px" aria-hidden>
+        <Box
+          id="invoice-print-source"
+          bg="white"
+          color="black"
+          p="24px"
+          w="800px"
+          fontFamily="Arial, sans-serif"
+          fontSize="11px"
+          lineHeight="1.4"
+          dir="ltr"
+          style={{ direction: "ltr", textAlign: "left" }}
+        >
+          <Box textAlign="center" mb={3} borderBottom="1px solid #000" pb={2}>
+            <Text fontWeight="bold" fontSize="10px">Bibliothèque, Papier, Matériel Informatique et Mobilier de Bureau</Text>
+            <Text fontWeight="bold" fontSize="10px">Réparation et Maintenance de Fournitures et équipements de Bureau</Text>
+            <Text fontWeight="extrabold" fontSize="13px" mt={1}>MERABET KHALID</Text>
+            <Text fontSize="9px" color="gray.600">-------------------------------------------------------------------------------------------------</Text>
+            <Text fontSize="9px">Hay Chaib Eddour N° 17 - Chlef</Text>
+          </Box>
+          <Box fontSize="9px" mb={3} lineHeight="1.6">
+            <Text>RC N°: 02/00 - 4585198 A 22</Text>
+            <Text>MF N°: 297616040370821</Text>
+            <Text>Art N°: 02011018046</Text>
+            <Text>N° Compte Bancaire: 005 001740000008555 70 BDL Chlef</Text>
+            <Text>Tél: 0662626480 - 0792363729</Text>
+            <Flex justify="flex-end" mt={-4}>
+              <Text>Chlef le, {new Date(inv.issueDate).toLocaleDateString("fr-DZ", { day: "2-digit", month: "2-digit", year: "numeric" })}</Text>
+            </Flex>
+          </Box>
+          <Box textAlign="center" my={4}>
+            <Text fontWeight="bold" fontSize="14px">Facture Performa N°{inv.invoiceNumber.replace("INV-", "")}</Text>
+            <Text fontWeight="bold" fontSize="12px" mt={2}>Doit</Text>
+            <Text fontSize="12px" fontWeight="bold" dir="rtl">{inv.customer.fullName}</Text>
+            {inv.customer.city && <Text fontSize="10px">{inv.customer.city} {inv.customer.address ? `— ${inv.customer.address}` : ""}</Text>}
+          </Box>
+          <Table size="sm" variant="simple" border="1px solid black" style={{ borderCollapse: "collapse" }}>
+            <Thead>
+              <Tr bg="gray.100">
+                <Th border="1px solid black" textAlign="center" fontSize="9px" color="black" w="40px">N°</Th>
+                <Th border="1px solid black" textAlign="center" fontSize="9px" color="black">Désignation</Th>
+                <Th border="1px solid black" textAlign="center" fontSize="9px" color="black" w="70px">Quantité</Th>
+                <Th border="1px solid black" textAlign="center" fontSize="9px" color="black" w="80px">Prix U.</Th>
+                <Th border="1px solid black" textAlign="center" fontSize="9px" color="black" w="90px">Montant</Th>
+              </Tr>
+            </Thead>
+            <Tbody>
+              {inv.items.map((it, idx) => (
+                <Tr key={it.id}>
+                  <Td border="1px solid black" textAlign="center" fontSize="9px">{String(idx + 1).padStart(2, "0")}</Td>
+                  <Td border="1px solid black" fontSize="9px" whiteSpace="pre-wrap">{it.description}</Td>
+                  <Td border="1px solid black" textAlign="center" fontSize="9px">{String(it.quantity).padStart(2, "0")}</Td>
+                  <Td border="1px solid black" textAlign="right" fontSize="9px">{formatMoney(it.unitPrice)}</Td>
+                  <Td border="1px solid black" textAlign="right" fontSize="9px">{formatMoney(it.total)}</Td>
+                </Tr>
+              ))}
+              {Array.from({ length: Math.max(0, 3 - inv.items.length) }).map((_, i) => (
+                <Tr key={`empty-${i}`}>
+                  <Td border="1px solid black" h="20px">&nbsp;</Td>
+                  <Td border="1px solid black">&nbsp;</Td>
+                  <Td border="1px solid black">&nbsp;</Td>
+                  <Td border="1px solid black">&nbsp;</Td>
+                  <Td border="1px solid black">&nbsp;</Td>
+                </Tr>
+              ))}
+              <Tr bg="gray.100" fontWeight="bold">
+                <Td border="1px solid black" colSpan={3}></Td>
+                <Td border="1px solid black" textAlign="center" fontSize="9px">Montant HT</Td>
+                <Td border="1px solid black" textAlign="right" fontSize="9px">{formatMoney(inv.subtotal)}</Td>
+              </Tr>
+              <Tr bg="gray.100" fontWeight="bold">
+                <Td border="1px solid black" colSpan={3}></Td>
+                <Td border="1px solid black" textAlign="center" fontSize="9px">TVA{inv.taxRate ? `${inv.taxRate}%` : "19%"}</Td>
+                <Td border="1px solid black" textAlign="right" fontSize="9px">{formatMoney(inv.taxAmount)}</Td>
+              </Tr>
+              <Tr bg="gray.200" fontWeight="extrabold">
+                <Td border="1px solid black" colSpan={3}></Td>
+                <Td border="1px solid black" textAlign="center" fontSize="9px">Total TTC</Td>
+                <Td border="1px solid black" textAlign="right" fontSize="9px">{formatMoney(inv.total)}</Td>
+              </Tr>
+            </Tbody>
+          </Table>
+          <Box mt={4} fontSize="10px">
+            <Text fontWeight="bold">Arrêtée la présente Facture Performa à la somme de:</Text>
+            <Text mt={1}>{amountInWords}</Text>
+          </Box>
+          <Flex justify="flex-end" mt={10} mb={4}>
+            <Text fontWeight="bold" fontSize="10px">Cachet & Signature</Text>
+          </Flex>
+        </Box>
+      </Box>
+    </Box>
+  );
+}

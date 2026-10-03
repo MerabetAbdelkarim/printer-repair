@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Secrets: only the templates are committed
+.env
+.env.*
+!.env.example
+
+# Database dumps (contain all customer data and password hashes)
+backend/backups/
+*.sql
+!backend/prisma/migrations/**/migration.sql
+
+# Logs
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

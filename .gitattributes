@@ -1,0 +1,5 @@
+# Keep LF line endings in the repository and working copy (deploy targets are Linux)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

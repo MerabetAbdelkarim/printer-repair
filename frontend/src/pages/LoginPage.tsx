@@ -1,0 +1,166 @@
+import {
+  Box,
+  Button,
+  Container,
+  Text,
+  VStack,
+  Input,
+  FormControl,
+  FormLabel,
+  FormErrorMessage,
+  useColorMode,
+  InputGroup,
+  InputLeftElement,
+  IconButton,
+  Alert,
+  AlertIcon,
+} from "@chakra-ui/react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { FiEye, FiEyeOff } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
+
+const createLoginSchema = (t: (key: string) => string) =>
+  z.object({
+    username: z.string().min(1, t("validation.usernameRequired")),
+    password: z.string().min(1, t("validation.passwordRequired")),
+  });
+
+type LoginForm = z.infer<ReturnType<typeof createLoginSchema>>;
+
+export function LoginPage() {
+  const { t } = useTranslation();
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const { colorMode } = useColorMode();
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const loginSchema = createLoginSchema(t);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const [searchParams] = useSearchParams();
+  const sessionExpired = searchParams.get("session") === "expired";
+
+  const onSubmit = async (data: LoginForm) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await login(data);
+      navigate("/dashboard", { replace: true });
+    } catch (err: any) {
+      const status = err?.response?.status;
+      const message: string | undefined = err?.response?.data?.message;
+      if (!err?.response) {
+        setError(t("login.serverUnreachable"));
+      } else if (status === 401 && message === "Account is disabled") {
+        setError(t("login.accountDisabled"));
+      } else if (status === 401) {
+        setError(t("login.invalidCredentials"));
+      } else {
+        setError(t("login.genericError"));
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Container maxW="sm" centerContent minH="100vh" justifyContent="center">
+      <Box
+        w="full"
+        p={8}
+        bg={colorMode === "dark" ? "gray.800" : "white"}
+        borderRadius="xl"
+        boxShadow="lg"
+        borderWidth="1px"
+        borderColor={colorMode === "dark" ? "gray.700" : "gray.100"}
+      >
+        <VStack spacing={6} align="stretch">
+          <VStack spacing={1}>
+            <Text fontSize="2xl" fontWeight="bold" color="brand.500">
+              {t("login.title")}
+            </Text>
+            <Text fontSize="sm" color="gray.500">
+              {t("login.subtitle")}
+            </Text>
+          </VStack>
+
+          {sessionExpired && !error && (
+            <Alert status="info" borderRadius="md" fontSize="sm">
+              <AlertIcon />
+              {t("login.sessionExpired")}
+            </Alert>
+          )}
+          {error && (
+            <Alert status="error" borderRadius="md" fontSize="sm">
+              <AlertIcon />
+              {error}
+            </Alert>
+          )}
+
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <VStack spacing={4}>
+              <FormControl isInvalid={!!errors.username}>
+                <FormLabel fontSize="sm">{t("login.usernameLabel")}</FormLabel>
+                <Input
+                  {...register("username")}
+                  placeholder={t("login.usernamePlaceholder")}
+                  autoComplete="username"
+                  size="lg"
+                />
+                <FormErrorMessage>{errors.username?.message}</FormErrorMessage>
+              </FormControl>
+
+              <FormControl isInvalid={!!errors.password}>
+                <FormLabel fontSize="sm">{t("login.passwordLabel")}</FormLabel>
+                <InputGroup size="lg">
+                  <Input
+                    {...register("password")}
+                    type={showPassword ? "text" : "password"}
+                    placeholder={t("login.passwordPlaceholder")}
+                    autoComplete="current-password"
+                  />
+                  <InputLeftElement>
+                    <IconButton
+                      aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <FiEyeOff /> : <FiEye />}
+                    </IconButton>
+                  </InputLeftElement>
+                </InputGroup>
+                <FormErrorMessage>{errors.password?.message}</FormErrorMessage>
+              </FormControl>
+
+              <Button
+                type="submit"
+                colorScheme="brand"
+                size="lg"
+                w="full"
+                isLoading={isLoading}
+                loadingText={t("login.loading")}
+              >
+                {t("login.submit")}
+              </Button>
+            </VStack>
+          </form>
+        </VStack>
+      </Box>
+    </Container>
+  );
+}
