@@ -133,3 +133,8 @@
 - **Reason**: The project was on `19.0.0-rc`; Chakra UI 2 targets React 18, and the code uses no React 19-only feature.
 - **Impact**: None functionally (verified in a browser). Moving to React 19 later requires `framer-motion` ≥ 11.18 and a check of Chakra UI 2 compatibility.
 
+## 2026-10-03 — TRUST_PROXY=3 and username-keyed account limit (measured in production)
+- **Decision**: `TRUST_PROXY=3` on Render; the per-account login limit is keyed by username only (10 per 15 min); the per-IP limit stays at 20.
+- **Reason**: Measured `X-Forwarded-For` chains on the live service: direct = client, Cloudflare, Render LB (socket `::1` = Render's internal proxy); via Vercel = client-claimed value, Vercel egress, Cloudflare, Render LB. Without the setting every request was `::1`, so all users shared one counter. Vercel forwards a client-supplied `X-Forwarded-For`, so no hop count recovers a trustworthy client IP on that path; the address Cloudflare appends (3 hops) cannot be spoofed.
+- **Impact**: Direct attackers are limited by their real IP; through Vercel the IP key is Vercel's egress (coarse but unspoofable) and the username limit is the main protection. Trade-off: anyone who knows a username can lock its logins for 15 minutes. The earlier guess `TRUST_PROXY=2` was wrong and was never deployed.
+

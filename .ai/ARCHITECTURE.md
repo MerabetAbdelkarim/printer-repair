@@ -107,9 +107,13 @@ Request
 - `POST /api/auth/login` verifies bcrypt hash; inactive accounts are refused.
   Returns `{ token, user }`; `user.mustChangePassword` tells the client to force a password change.
 - **Rate limiting** (`middleware/rateLimit.ts`, express-rate-limit, in-memory, 15-minute window, only failed
-  responses count): login 5 failures per IP + username and 20 per IP; change-password 5 failures per user.
+  responses count): login 10 failures per username (from any address) and 20 per IP; change-password 5 failures per user.
   Over the limit → 429 `{ data: { code: "TOO_MANY_ATTEMPTS" } }`, even for a correct password.
-  `req.ip` comes from `TRUST_PROXY` hops (never `true`), so a spoofed `X-Forwarded-For` cannot reset the counters.
+  `req.ip` comes from `TRUST_PROXY` hops (never `true`). On Render the chain is Cloudflare → Render load balancer →
+  Render internal proxy, so `TRUST_PROXY=3` yields the address Cloudflare recorded: the real client for direct
+  requests, Vercel's egress address for requests through the Vercel rewrite — neither can be spoofed. Because
+  Vercel passes a client-supplied `X-Forwarded-For` through, the client's own IP is not trustworthy on that path;
+  that is why the per-account limit is keyed by username only.
 - JWT (HS256) payload `{ userId, role, username }`, lifetime `JWT_EXPIRES_IN` (default 8h), no refresh tokens.
 - **`JWT_SECRET` is mandatory**: the server refuses to start if it is missing, shorter than 32 characters,
   or a known published placeholder (`config/index.ts`).
@@ -263,7 +267,7 @@ User     1─* RepairOrder / Invoice / Backup (createdBy), BackupLog (userId)   
 ## 7. API reference
 
 Base path `/api`. Response envelope `{ success: boolean, message?: string, data?: T }`.
-`GET /health` (outside `/api`) returns `{ status, timestamp }`.
+`GET /health` and `GET /api/health` (reachable through the Vercel rewrite) return `{ status, timestamp }`.
 
 | Method & path | Roles | Notes |
 |---|---|---|
@@ -397,7 +401,7 @@ Axios instance with base URL `/api` and `Authorization: Bearer <token>`. Respons
 | `JWT_SECRET` | **required** | ≥ 32 random chars; startup fails otherwise |
 | `JWT_EXPIRES_IN` | 8h | token lifetime |
 | `CORS_ORIGIN` | http://localhost:5173 | allowed browser origin |
-| `TRUST_PROXY` | (off) | number of reverse proxies in front of the API (hosted: 2 for Vercel rewrite + Render — verify) |
+| `TRUST_PROXY` | (off) | number of reverse proxies in front of the API; **3 on Render** (see §4.2) |
 | `BACKUP_FEATURE_ENABLED` | false | enable the whole backup feature (local Docker database only) |
 | `BACKUP_AUTO_ENABLED` | false | enable scheduled backups (requires the feature) |
 | `BACKUP_AUTO_FREQUENCY` | daily | daily / weekly / monthly |

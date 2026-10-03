@@ -7,7 +7,7 @@
 ## Hosting preparation (Vercel + Render + Neon)
 
 - [x] Backup feature switchable and off by default (Neon backups instead)
-- [x] Rate limiting on login and change-password + `TRUST_PROXY` (set the real hop count on Render after deploying and verify `req.ip`)
+- [x] Rate limiting on login and change-password; `TRUST_PROXY=3` set on Render and verified (real IP for direct requests, spoofing ignored)
 - [x] Prisma for Neon: decided on the direct connection string + `connect_timeout=15` (no code change)
 - [x] Verify the production build: backend `npm run build && npm start`, frontend `npm run build` (fixed invalid-id 500s and HTML 404s found on the way)
 - [x] `frontend/vercel.json`: rewrite `/api/*` to Render and SPA fallback — **replace the placeholder Render URL** once the service exists

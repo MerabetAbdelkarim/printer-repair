@@ -45,6 +45,7 @@ Last updated: 2026-10-03.
 - **Route ids**: always `parseIdParam(req)` from `utils/params.ts` — a bare `parseInt` lets `abc` reach Prisma as `NaN` (500) and turns `12abc` into 12.
 - **Express 4 + async middleware**: pass errors with `next(err)`; a thrown error in an async function is not caught.
 - **Dev ports**: backend 3001, frontend 5173 (Vite proxies `/api`); `VITE_API_URL` is unused.
+- **`TRUST_PROXY=3` on Render is measured, not guessed** (Cloudflare → LB → internal proxy). If the hosting changes, re-measure by temporarily returning `req.ip` and `x-forwarded-for` from `/health`.
 - **`trust proxy` is a hop count from `TRUST_PROXY`, never `true`** — `true` trusts any client-sent `X-Forwarded-For` and lets attackers bypass the login rate limit.
 - **Rate-limit counters are in memory** — restarting the server clears them; testing repeatedly from one IP can lock you out for 15 minutes (restart to reset).
 - **Peer dependencies are enforced on clean installs** (Vercel, Render): a local `node_modules` can hide ERESOLVE conflicts. Before deploying a dependency change, test `npm install` + build in an empty folder. `framer-motion` ≥ 11.18 is required if React is ever moved to 19.
