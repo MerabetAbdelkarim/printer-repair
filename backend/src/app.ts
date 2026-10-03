@@ -26,8 +26,9 @@ app.use("/api", (_req, res) => {
   res.status(404).json({ success: false, message: "Endpoint not found" });
 });
 
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString() });
+// clientIp is the caller's own address as the API resolves it (TRUST_PROXY) — used to verify the proxy setup
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString(), clientIp: req.ip });
 });
 
 app.use(errorHandler);
