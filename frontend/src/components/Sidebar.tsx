@@ -2,10 +2,13 @@ import { Box, Flex, Text, VStack, Button, useColorMode, IconButton } from "@chak
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
-import { FiSun, FiMoon, FiHome, FiUsers, FiSettings, FiLogOut, FiGlobe, FiBookOpen, FiTool, FiPrinter, FiFileText } from "react-icons/fi";
+import { FiSun, FiMoon, FiHome, FiUsers, FiSettings, FiLogOut, FiGlobe, FiBookOpen, FiTool, FiPrinter, FiFileText, FiMenu } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
-export function Sidebar() {
+export const SIDEBAR_WIDTH = "260px";
+
+// Navigation, user box and language switch; shared by the fixed desktop sidebar and the mobile drawer
+export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -29,19 +32,7 @@ export function Sidebar() {
   };
 
   return (
-    <Flex
-      as="nav"
-      direction="column"
-      w="260px"
-      h="100vh"
-      bg={colorMode === "dark" ? "gray.900" : "white"}
-      borderInlineEnd="1px"
-      borderColor={colorMode === "dark" ? "gray.700" : "gray.200"}
-      p={4}
-      position="fixed"
-      insetInlineStart={0}
-      top={0}
-    >
+    <Flex direction="column" h="full" p={4}>
       <Flex align="center" justify="space-between" mb={8} px={2}>
         <Text fontSize="xl" fontWeight="bold" color="brand.500">
           {t("login.title")}
@@ -70,6 +61,7 @@ export function Sidebar() {
               leftIcon={<item.icon />}
               size="md"
               px={4}
+              onClick={onNavigate}
             >
               {item.label}
             </Button>
@@ -126,6 +118,52 @@ export function Sidebar() {
           {t("nav.language")}
         </Button>
       </Box>
+    </Flex>
+  );
+}
+
+// Fixed sidebar on large screens only; smaller screens use MobileTopBar + drawer (see MainLayout)
+export function Sidebar() {
+  const { colorMode } = useColorMode();
+  return (
+    <Box
+      as="nav"
+      display={{ base: "none", lg: "block" }}
+      w={SIDEBAR_WIDTH}
+      h="100vh"
+      bg={colorMode === "dark" ? "gray.900" : "white"}
+      borderInlineEnd="1px"
+      borderColor={colorMode === "dark" ? "gray.700" : "gray.200"}
+      position="fixed"
+      insetInlineStart={0}
+      top={0}
+    >
+      <SidebarContent />
+    </Box>
+  );
+}
+
+export function MobileTopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
+  const { t } = useTranslation();
+  const { colorMode } = useColorMode();
+  return (
+    <Flex
+      display={{ base: "flex", lg: "none" }}
+      align="center"
+      gap={2}
+      px={4}
+      py={2}
+      position="sticky"
+      top="env(safe-area-inset-top, 0px)"
+      zIndex="sticky"
+      bg={colorMode === "dark" ? "gray.900" : "white"}
+      borderBottom="1px"
+      borderColor={colorMode === "dark" ? "gray.700" : "gray.200"}
+    >
+      <IconButton aria-label={t("nav.openMenu")} icon={<FiMenu />} variant="ghost" onClick={onOpenMenu} />
+      <Text fontSize="lg" fontWeight="bold" color="brand.500">
+        {t("login.title")}
+      </Text>
     </Flex>
   );
 }

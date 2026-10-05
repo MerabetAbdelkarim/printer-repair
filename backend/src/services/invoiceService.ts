@@ -20,6 +20,7 @@ function calcTotals(items: { quantity: number; unitPrice: Amount }[], taxRate: A
   return { subtotal, taxAmount, total };
 }
 
+// Keep in sync with INVOICE_STATUS_TRANSITIONS in frontend/src/types/index.ts
 const VALID_TRANSITIONS: Record<string, string[]> = {
   DRAFT: ["SENT", "CANCELLED"],
   SENT: ["PAID", "OVERDUE", "CANCELLED"],

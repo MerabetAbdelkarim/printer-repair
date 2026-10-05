@@ -10,13 +10,14 @@ import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { authService } from "../services";
 import { useTranslation } from "react-i18next";
+import { apiErrorMessage } from "../utils/apiError";
 
 const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: z.string().min(6, "Password must be at least 6 characters"),
-  confirmPassword: z.string().min(1, "Please confirm your password"),
+  currentPassword: z.string().min(1, "validation.currentPasswordRequired"),
+  newPassword: z.string().min(6, "validation.passwordMin"),
+  confirmPassword: z.string().min(1, "validation.confirmPasswordRequired"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Passwords do not match",
+  message: "validation.passwordsMismatch",
   path: ["confirmPassword"],
 });
 
@@ -106,7 +107,7 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
           <AlertIcon />
           {(mutation.error as any)?.response?.status === 429
             ? t("login.tooManyAttempts")
-            : (mutation.error as any)?.response?.data?.message || t("customerForm.generalError")}
+            : apiErrorMessage(mutation.error, t) || t("customerForm.generalError")}
         </Alert>
       )}
 
@@ -119,7 +120,7 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
               autoComplete="current-password"
               placeholder={t("settings.currentPasswordPlaceholder")}
             />
-            <FormErrorMessage>{errors.currentPassword?.message}</FormErrorMessage>
+            <FormErrorMessage>{t(errors.currentPassword?.message ?? "")}</FormErrorMessage>
           </FormControl>
 
           <FormControl isInvalid={!!errors.newPassword}>
@@ -129,7 +130,7 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
               autoComplete="new-password"
               placeholder={t("settings.newPasswordPlaceholder")}
             />
-            <FormErrorMessage>{errors.newPassword?.message}</FormErrorMessage>
+            <FormErrorMessage>{t(errors.newPassword?.message ?? "")}</FormErrorMessage>
           </FormControl>
 
           <FormControl isInvalid={!!errors.confirmPassword}>
@@ -139,7 +140,7 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
               autoComplete="new-password"
               placeholder={t("settings.confirmPasswordPlaceholder")}
             />
-            <FormErrorMessage>{errors.confirmPassword?.message}</FormErrorMessage>
+            <FormErrorMessage>{t(errors.confirmPassword?.message ?? "")}</FormErrorMessage>
           </FormControl>
 
           <Button

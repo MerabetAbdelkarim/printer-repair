@@ -31,11 +31,11 @@ import { useTranslation } from "react-i18next";
 const createCustomerSchema = z.object({
   fullName: z
     .string()
-    .min(2, "Full name must be at least 2 characters")
-    .max(100, "Full name must not exceed 100 characters"),
+    .min(2, "validation.fullNameMin")
+    .max(100, "validation.fullNameMax"),
   phone: z
     .string()
-    .min(1, "Phone is required"),
+    .min(1, "validation.phoneRequired"),
   secondaryPhone: z
     .string()
     .optional()
@@ -59,13 +59,13 @@ const createCustomerSchema = z.object({
 const updateCustomerSchema = z.object({
   fullName: z
     .string()
-    .min(2, "Full name must be at least 2 characters")
-    .max(100, "Full name must not exceed 100 characters")
+    .min(2, "validation.fullNameMin")
+    .max(100, "validation.fullNameMax")
     .optional()
     .or(z.literal("")),
   phone: z
     .string()
-    .min(1, "Phone is required")
+    .min(1, "validation.phoneRequired")
     .optional(),
   secondaryPhone: z
     .string()
@@ -223,37 +223,37 @@ export function CustomerFormModal({ isOpen, onClose, customer, isEditing, onSucc
               <FormControl isInvalid={!!(errors as Record<string, unknown>).fullName}>
                 <FormLabel>{t("customerForm.fullNameLabel")}</FormLabel>
                 <Input {...register("fullName")} placeholder={t("customerForm.fullNamePlaceholder")} />
-                <FormErrorMessage>{(errors as Record<string, { message?: string }>).fullName?.message}</FormErrorMessage>
+                <FormErrorMessage>{t((errors as Record<string, { message?: string }>).fullName?.message ?? "")}</FormErrorMessage>
               </FormControl>
 
               <FormControl isInvalid={!!(errors as Record<string, unknown>).phone}>
                 <FormLabel>{t("customerForm.phoneLabel")}</FormLabel>
                 <Input {...register("phone")} placeholder={t("customerForm.phonePlaceholder")} />
-                <FormErrorMessage>{(errors as Record<string, { message?: string }>).phone?.message}</FormErrorMessage>
+                <FormErrorMessage>{t((errors as Record<string, { message?: string }>).phone?.message ?? "")}</FormErrorMessage>
               </FormControl>
 
               <FormControl isInvalid={!!(errors as Record<string, unknown>).secondaryPhone}>
                 <FormLabel>{t("customerForm.secondaryPhoneLabel")}</FormLabel>
                 <Input {...register("secondaryPhone")} placeholder={t("customerForm.secondaryPhonePlaceholder")} />
-                <FormErrorMessage>{(errors as Record<string, { message?: string }>).secondaryPhone?.message}</FormErrorMessage>
+                <FormErrorMessage>{t((errors as Record<string, { message?: string }>).secondaryPhone?.message ?? "")}</FormErrorMessage>
               </FormControl>
 
               <FormControl isInvalid={!!(errors as Record<string, unknown>).city}>
                 <FormLabel>{t("customerForm.cityLabel")}</FormLabel>
                 <Input {...register("city")} placeholder={t("customerForm.cityPlaceholder")} />
-                <FormErrorMessage>{(errors as Record<string, { message?: string }>).city?.message}</FormErrorMessage>
+                <FormErrorMessage>{t((errors as Record<string, { message?: string }>).city?.message ?? "")}</FormErrorMessage>
               </FormControl>
 
               <FormControl isInvalid={!!(errors as Record<string, unknown>).address}>
                 <FormLabel>{t("customerForm.addressLabel")}</FormLabel>
                 <Input {...register("address")} placeholder={t("customerForm.addressPlaceholder")} />
-                <FormErrorMessage>{(errors as Record<string, { message?: string }>).address?.message}</FormErrorMessage>
+                <FormErrorMessage>{t((errors as Record<string, { message?: string }>).address?.message ?? "")}</FormErrorMessage>
               </FormControl>
 
               <FormControl isInvalid={!!(errors as Record<string, unknown>).notes}>
                 <FormLabel>{t("customerForm.notesLabel")}</FormLabel>
                 <Textarea {...register("notes")} placeholder={t("customerForm.notesPlaceholder")} />
-                <FormErrorMessage>{(errors as Record<string, { message?: string }>).notes?.message}</FormErrorMessage>
+                <FormErrorMessage>{t((errors as Record<string, { message?: string }>).notes?.message ?? "")}</FormErrorMessage>
               </FormControl>
 
               <HStack spacing={4} align="flex-start">

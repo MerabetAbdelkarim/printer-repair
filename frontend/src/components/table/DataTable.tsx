@@ -15,6 +15,7 @@ import {
 } from "@chakra-ui/react";
 import { FiChevronUp, FiChevronDown } from "react-icons/fi";
 import { Pagination, type PaginationProps } from "../ui/Pagination";
+import { useTranslation } from "react-i18next";
 
 export interface Column<T> {
   key: string;
@@ -76,11 +77,12 @@ export function DataTable<T>({
   sortOrder,
   onSort,
   onRowClick,
-  emptyMessage = "No data found",
+  emptyMessage,
   rowKey,
   skeletonRows = 10,
   pagination,
 }: DataTableProps<T>) {
+  const { t } = useTranslation();
   const { colorMode } = useColorMode();
   const mutedFg = colorMode === "dark" ? "gray.400" : "gray.500";
   const borderColor = colorMode === "dark" ? "gray.700" : "gray.200";
@@ -146,7 +148,7 @@ export function DataTable<T>({
             {isLoading ? (
               <TableSkeleton columns={colCount} rowCount={skeletonRows} />
             ) : data.length === 0 ? (
-              <EmptyRow columns={colCount} message={emptyMessage} />
+              <EmptyRow columns={colCount} message={emptyMessage ?? t("table.noData")} />
             ) : (
               <Tbody>
                 {data.map((item) => (

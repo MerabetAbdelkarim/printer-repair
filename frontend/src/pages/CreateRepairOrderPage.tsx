@@ -16,6 +16,7 @@ import { customerService, repairOrderService, printerService } from "../services
 import { Customer, Printer, CreatePrinterInput } from "../types";
 import { PrinterSearchStep } from "../components/PrinterSearchStep";
 import { BackButton, InfoRow, Section } from "../components/ui";
+import { apiErrorMessage } from "../utils/apiError";
 
 const steps = ["customer", "printer", "problem", "review"] as const;
 
@@ -58,7 +59,7 @@ export function CreateRepairOrderPage() {
       setSelectedPrinter(data);
       setSearchMode("search");
     },
-    onError: (err: any) => setError(err?.response?.data?.message || "Failed to create printer"),
+    onError: (err: any) => setError(apiErrorMessage(err, t) || t("repairOrderForm.createPrinterError")),
   });
 
   const createMutation = useMutation({
@@ -106,7 +107,7 @@ export function CreateRepairOrderPage() {
       setSelectedCustomer(customer);
       setQuickName(""); setQuickPhone(""); setQuickFormOpen(false);
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to create customer");
+      setError(apiErrorMessage(err, t) || t("repairOrderForm.createCustomerError"));
     }
   };
 
@@ -163,13 +164,14 @@ export function CreateRepairOrderPage() {
             ) : (
               <Section p={4}>
                 <HStack mb={4}>
-                  <Input placeholder={t("repairOrderForm.searchCustomerPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-                  <Button leftIcon={<FiPlus />} colorScheme="brand" onClick={() => setQuickFormOpen(true)}>
+                  <Input minW={0} placeholder={t("repairOrderForm.searchCustomerPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                  <Button flexShrink={0} leftIcon={<FiPlus />} colorScheme="brand" onClick={() => setQuickFormOpen(true)}>
                     {t("repairOrderForm.quickAdd")}
                   </Button>
                 </HStack>
 
                 {customersData?.customers && customersData.customers.length > 0 && (
+                  <Box overflowX="auto">
                   <Table variant="simple" size="sm">
                     <Thead>
                       <Tr>
@@ -194,6 +196,7 @@ export function CreateRepairOrderPage() {
                       ))}
                     </Tbody>
                   </Table>
+                  </Box>
                 )}
 
                 {searchQuery && !isSearching && customersData?.customers?.length === 0 && (
@@ -316,16 +319,20 @@ export function CreateRepairOrderPage() {
       <BackButton label={t("repairOrderForm.backToOrders")} onClick={() => navigate("/repair-orders")} />
 
       <Section>
-        <Stepper index={activeStep} mb={8}>
+        <Stepper index={activeStep} mb={{ base: 3, md: 8 }}>
           {steps.map((step, index) => (
             <Step key={step}>
               <StepIndicator>
                 <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
               </StepIndicator>
-              <StepTitle>{t(`repairOrderForm.step${index + 1}` as any)}</StepTitle>
+              {/* Four titles do not fit a phone: numbers only there, current title shown below */}
+              <StepTitle display={{ base: "none", md: "block" }}>{t(`repairOrderForm.step${index + 1}` as any)}</StepTitle>
             </Step>
           ))}
         </Stepper>
+        <Text display={{ base: "block", md: "none" }} fontWeight="bold" mb={6}>
+          {t(`repairOrderForm.step${activeStep + 1}` as any)}
+        </Text>
 
         {(error || createError) && (
           <Alert status="error" borderRadius="md" mb={4}><AlertIcon />{error || createError}</Alert>

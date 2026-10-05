@@ -12,6 +12,7 @@ import { UserFormModal } from "../components/UserFormModal";
 import { useTranslation } from "react-i18next";
 import { PageHeader, LoadingState, ErrorState, ConfirmDialog, HistoryCounts } from "../components/ui";
 import { DataTable, Column } from "../components/table";
+import { apiErrorMessage } from "../utils/apiError";
 
 export function WorkersPage() {
   const { t } = useTranslation();
@@ -95,7 +96,7 @@ export function WorkersPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
     onError: (err: any) => toast({
       status: "error",
-      title: err?.response?.data?.message || t("workers.actionError"),
+      title: apiErrorMessage(err, t) || t("workers.actionError"),
     }),
   });
 
@@ -115,7 +116,7 @@ export function WorkersPage() {
     },
     onError: (err: any) => toast({
       status: "error",
-      title: err?.response?.data?.message || t("workers.actionError"),
+      title: apiErrorMessage(err, t) || t("workers.actionError"),
     }),
   });
 
@@ -239,7 +240,7 @@ export function WorkersPage() {
     const actionError = (deleteMutation.error || disableMutation.error) as any;
     const errorText = actionError && (
       <Text color="red.500" fontSize="sm" mt={2}>
-        {actionError?.response?.data?.message || t("workers.actionError")}
+        {apiErrorMessage(actionError, t) || t("workers.actionError")}
       </Text>
     );
 
@@ -325,7 +326,7 @@ export function WorkersPage() {
         sortOrder={sortOrder}
         onSort={handleSort}
         rowKey={(u) => u.id}
-        emptyMessage={t("workers.loadingError")}
+        emptyMessage={t("workers.noResults")}
         skeletonRows={Math.min(limit, 10)}
         pagination={data ? {
           page: data.page,

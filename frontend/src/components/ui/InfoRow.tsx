@@ -15,9 +15,10 @@ export function InfoRow({ label, value }: InfoRowProps) {
       <Text fontSize="sm" color={mutedFg}>
         {label}
       </Text>
-      <Text fontWeight="medium" mt={0.5}>
+      {/* A div, not a <p>: value may itself be a Text or Badge, and <p> cannot contain block content */}
+      <Box fontWeight="medium" mt={0.5}>
         {value || "-"}
-      </Text>
+      </Box>
     </Box>
   );
 }

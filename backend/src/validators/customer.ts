@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalText } from "./common";
 
 export const createCustomerSchema = z.object({
   fullName: z
@@ -8,20 +9,12 @@ export const createCustomerSchema = z.object({
   phone: z
     .string({ required_error: "Phone is required" })
     .min(1, "Phone cannot be empty"),
-  secondaryPhone: z
-    .string()
-    .optional(),
-  city: z
-    .string()
-    .optional(),
-  address: z
-    .string()
-    .optional(),
-  notes: z
-    .string()
-    .optional(),
+  secondaryPhone: optionalText,
+  city: optionalText,
+  address: optionalText,
+  notes: optionalText,
   isInstitution: z.boolean().optional(),
-  taxId: z.string().optional(),
+  taxId: optionalText,
 });
 
 export const updateCustomerSchema = z.object({
@@ -34,20 +27,12 @@ export const updateCustomerSchema = z.object({
     .string()
     .min(1, "Phone cannot be empty")
     .optional(),
-  secondaryPhone: z
-    .string()
-    .optional(),
-  city: z
-    .string()
-    .optional(),
-  address: z
-    .string()
-    .optional(),
-  notes: z
-    .string()
-    .optional(),
+  secondaryPhone: optionalText,
+  city: optionalText,
+  address: optionalText,
+  notes: optionalText,
   isInstitution: z.boolean().optional(),
-  taxId: z.string().optional(),
+  taxId: optionalText,
 });
 
 export type CreateCustomerSchema = z.infer<typeof createCustomerSchema>;

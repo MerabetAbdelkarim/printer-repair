@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { HStack, Text, IconButton, Select, useColorMode, useTheme, Button } from "@chakra-ui/react";
 import {
   FiChevronLeft,
@@ -26,6 +27,7 @@ export function Pagination({
   onLimitChange,
   limitOptions = [10, 25, 50, 100],
 }: PaginationProps) {
+  const { t } = useTranslation();
   const { colorMode } = useColorMode();
   const { direction } = useTheme();
   const isRtl = direction === "rtl";
@@ -59,20 +61,20 @@ export function Pagination({
       <HStack spacing={2}>
         {total !== undefined && (
           <Text fontSize="sm" color={mutedFg} whiteSpace="nowrap">
-            Showing {startItem}–{endItem} of {total} records
+            {t("pagination.showing", { from: startItem, to: endItem, total })}
           </Text>
         )}
         {onLimitChange && (
           <HStack spacing={1}>
             <Text fontSize="xs" color={mutedFg}>
-              Rows:
+              {t("pagination.rows")}
             </Text>
             <Select
               size="xs"
               w="auto"
               value={limit}
               onChange={(e) => onLimitChange(Number(e.target.value))}
-              aria-label="Rows per page"
+              aria-label={t("pagination.rowsPerPage")}
             >
               {limitOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -86,7 +88,7 @@ export function Pagination({
 
       <HStack spacing={1}>
         <IconButton
-          aria-label="First page"
+          aria-label={t("pagination.first")}
           icon={<FiChevronsLeft style={rtlIconStyle} />}
           size="sm"
           variant="ghost"
@@ -95,7 +97,7 @@ export function Pagination({
           tabIndex={0}
         />
         <IconButton
-          aria-label="Previous page"
+          aria-label={t("pagination.previous")}
           icon={<FiChevronLeft style={rtlIconStyle} />}
           size="sm"
           variant="ghost"
@@ -126,7 +128,7 @@ export function Pagination({
         )}
 
         <IconButton
-          aria-label="Next page"
+          aria-label={t("pagination.next")}
           icon={<FiChevronRight style={rtlIconStyle} />}
           size="sm"
           variant="ghost"
@@ -135,7 +137,7 @@ export function Pagination({
           tabIndex={0}
         />
         <IconButton
-          aria-label="Last page"
+          aria-label={t("pagination.last")}
           icon={<FiChevronsRight style={rtlIconStyle} />}
           size="sm"
           variant="ghost"

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-10-05 — Fixes from the exploratory test
+
+Found by browsing every page (admin and worker, Arabic and English, desktop and 390px phone) and in the user's
+Chrome; each fix verified in a browser (18/18 checks) against the local data.
+
+- **Printers without a serial number** — empty optional text was stored as `''`; on the unique `Printer.serialNumber`
+  only one such printer could exist, every later one failed with 409. New `validators/common.ts` `optionalText`
+  (trim, empty → `NULL`) for printer serial/type/color and customer secondary phone/city/address/notes/tax ID;
+  migration `empty_optional_text_to_null` normalises existing rows. Serial numbers can now be cleared.
+- **Phone and tablet layout** — the 260px sidebar was always shown; below 992px it is now a drawer opened from a
+  top bar (`Sidebar.tsx`: `SidebarContent`, `Sidebar`, `MobileTopBar`; `MainLayout.tsx`). Order wizard: step numbers only
+  on phones, customer table scrolls in its box. All 12 pages fit a 390px screen.
+- **Invoices for workers** — create, delete and status controls are admin-only in the UI too (they got a silent 403).
+- **Invoice status menu** — offers only the allowed next statuses (`INVOICE_STATUS_TRANSITIONS`, kept in sync with the
+  backend) and shows success/failure messages.
+- **English text in the Arabic UI** — customer and password form validation translated; server messages translated by
+  `frontend/src/utils/apiError.ts` (`apiErrorMessage`); pagination texts; "Generating PDF" text.
+- **Empty tables** — a search with no results said "failed to load"; now "no matching customers/workers".
+- **Invoice page 9999px wide in RTL** — the off-screen PDF source is `position: fixed` (PDF still generated).
+- **Dashboard total** — mentions how many archived orders it includes (no status card shows them).
+- **Board counters** — refreshed after a drag (they kept the old value until reload); drag failures show the reason.
+- `InfoRow` renders its value in a `div` (a `<p>` inside `<p>` warning on the order page).
+
 ## 2026-10-03 — Audit fixes
 
 Full project review followed by fixes in order of severity. Every change was verified against the running

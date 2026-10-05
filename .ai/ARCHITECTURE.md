@@ -187,6 +187,8 @@ Status changes in the UI happen by drag-and-drop on the Kanban board, which only
   `total = max(0, subtotal + tax − discount)`, rounding ROUND_HALF_UP.
   The frontend preview (`InvoicesPage.tsx`) mirrors this formula; the server value is authoritative.
 - Input amounts must have at most 2 decimal places (Zod).
+- Status changes are admin-only; the details page offers only the allowed next statuses
+  (`INVOICE_STATUS_TRANSITIONS` in `frontend/src/types/index.ts`, kept in sync with `VALID_TRANSITIONS`).
 
 ### 5.3 Document numbering
 
@@ -236,6 +238,8 @@ Enforced in three layers: `GET /:id/dependencies` lets the UI show the right dia
 | BackupLog | backupId, action, userId, result, details | |
 
 Statuses and roles are stored as strings; allowed values are enforced by Zod and the services.
+Optional free-text columns hold `NULL` when empty, never `''` (`validators/common.ts` `optionalText`); this keeps
+the unique `Printer.serialNumber` usable for any number of printers without a serial.
 The API serialises `Decimal` values as JSON numbers (`prisma/client.ts`).
 
 ### 6.2 Relations and delete behaviour
@@ -346,6 +350,9 @@ Base path `/api`. Response envelope `{ success: boolean, message?: string, data?
 | `/invoices`, `/invoices/:id` | ProtectedRoute | InvoicesPage, InvoiceDetailsPage |
 | `/settings` | ProtectedRoute | SettingsPage (change password; backups section for ADMIN when enabled) |
 
+Layout: from `lg` (≥ 992px) a fixed 260px sidebar; below it a sticky top bar whose menu button opens the same
+navigation in a drawer that closes on navigation. Content padding 4 / 6 / 8 (base / md / lg).
+
 `ProtectedRoute`: not authenticated → `/login`; `user.mustChangePassword` → `/change-password`;
 role not allowed → `/unauthorized`.
 
@@ -367,6 +374,10 @@ Axios instance with base URL `/api` and `Authorization: Bearer <token>`. Respons
 | 401 from `/auth/login` | passed through — the login page shows "invalid credentials" (no reload) |
 | any other 401 | clear token and stored user, redirect to `/login?session=expired` (info message shown) |
 | 403 `PASSWORD_CHANGE_REQUIRED` | mark stored user, redirect to `/change-password` |
+
+Error messages from the API are English; screens show them through `utils/apiError.ts` `apiErrorMessage(err, t)`,
+which maps known messages (and "Invalid status transition: A -> B") to the interface language and falls back to
+the original text for unknown ones.
 
 ### 9.4 Notable components
 

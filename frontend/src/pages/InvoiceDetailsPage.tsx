@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
-import { Box, Text, HStack, Button, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Select } from "@chakra-ui/react";
+import { Box, Text, HStack, Button, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Select, Badge, useToast } from "@chakra-ui/react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FiArrowRight } from "react-icons/fi";
 import { invoiceService } from "../services/invoiceService";
+import { useAuth } from "../hooks/useAuth";
+import { Role, INVOICE_STATUS_TRANSITIONS } from "../types";
 import { useTranslation } from "react-i18next";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { apiErrorMessage } from "../utils/apiError";
 
 function numberToFrenchWords(n: number): string {
   if (n === 0) return "Zéro";
@@ -64,6 +67,9 @@ export function InvoiceDetailsPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const toast = useToast();
+  const { user } = useAuth();
+  const isAdmin = user?.role === Role.ADMIN;
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
 
   const { data: inv, isPending } = useQuery({
@@ -74,7 +80,12 @@ export function InvoiceDetailsPage() {
 
   const statusMut = useMutation({
     mutationFn: (status: string) => invoiceService.updateStatus(Number(id), status),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["invoice", id] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["invoice", id] });
+      qc.invalidateQueries({ queryKey: ["invoices"] });
+      toast({ status: "success", title: t("invoices.statusUpdated") });
+    },
+    onError: (err: any) => toast({ status: "error", title: apiErrorMessage(err, t) || t("invoices.statusUpdateError") }),
   });
 
   // Auto-generate PDF preview and display as browser PDF
@@ -128,29 +139,41 @@ export function InvoiceDetailsPage() {
         <Button size="sm" variant="ghost" leftIcon={<FiArrowRight />} onClick={() => navigate("/invoices")}>
           {t("invoices.backToList")}
         </Button>
-        <Select value={inv.status} onChange={(e) => statusMut.mutate(e.target.value)} size="sm" maxW="160px">
-          <option value="DRAFT">{t("invoices.status.DRAFT")}</option>
-          <option value="SENT">{t("invoices.status.SENT")}</option>
-          <option value="PAID">{t("invoices.status.PAID")}</option>
-          <option value="OVERDUE">{t("invoices.status.OVERDUE")}</option>
-          <option value="CANCELLED">{t("invoices.status.CANCELLED")}</option>
-        </Select>
+        {/* Only admins change the status, and only to the next allowed statuses (the server enforces the same rules) */}
+        {isAdmin && (INVOICE_STATUS_TRANSITIONS[inv.status] ?? []).length > 0 ? (
+          <Select
+            value={inv.status}
+            onChange={(e) => statusMut.mutate(e.target.value)}
+            isDisabled={statusMut.isPending}
+            size="sm"
+            maxW="160px"
+            aria-label={t("invoices.changeStatus")}
+          >
+            {[inv.status, ...(INVOICE_STATUS_TRANSITIONS[inv.status] ?? [])].map((s) => (
+              <option key={s} value={s}>{t(`invoices.status.${s}`)}</option>
+            ))}
+          </Select>
+        ) : (
+          <Badge fontSize="sm" px={3} py={1}>{t(`invoices.status.${inv.status}`)}</Badge>
+        )}
       </HStack>
 
       {/* PDF Viewer - browser native - full width, no side gaps */}
-      <Box bg="#323639" mx={-8} mt={-2} mb={-8} minH="calc(100vh - 80px)">
+      {/* Full-bleed viewer: the negative margins cancel the layout padding (MainLayout: 4 / 6 / 8) */}
+      <Box bg="#323639" mx={{ base: -4, md: -6, lg: -8 }} mt={-2} mb={{ base: -4, md: -6, lg: -8 }} minH="calc(100vh - 80px)">
         {!pdfUrl ? (
           <Flex justify="center" align="center" h="60vh">
             <Spinner size="lg" color="white" />
-            <Text color="white" ms={3} fontSize="sm">جاري توليد PDF...</Text>
+            <Text color="white" ms={3} fontSize="sm">{t("invoices.generatingPdf")}</Text>
           </Flex>
         ) : (
           <iframe src={pdfUrl} title="Facture PDF" style={{ width: "100%", height: "calc(100vh - 80px)", border: "none", display: "block" }} />
         )}
       </Box>
 
-      {/* Hidden source for rendering to PDF - LTR because invoice is French */}
-      <Box position="absolute" left="-9999px" top="-9999px" aria-hidden>
+      {/* Hidden source for rendering to PDF - LTR because invoice is French.
+          position fixed: an off-screen absolute box widened the page by 9999px in RTL; fixed boxes do not affect scrolling */}
+      <Box position="fixed" left="-9999px" top="-9999px" aria-hidden>
         <Box
           id="invoice-print-source"
           bg="white"

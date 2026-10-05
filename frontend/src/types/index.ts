@@ -389,6 +389,15 @@ export enum InvoiceStatus {
   CANCELLED = "CANCELLED",
 }
 
+// Keep in sync with VALID_TRANSITIONS in backend/src/services/invoiceService.ts
+export const INVOICE_STATUS_TRANSITIONS: Record<string, string[]> = {
+  [InvoiceStatus.DRAFT]: [InvoiceStatus.SENT, InvoiceStatus.CANCELLED],
+  [InvoiceStatus.SENT]: [InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.CANCELLED],
+  [InvoiceStatus.OVERDUE]: [InvoiceStatus.PAID, InvoiceStatus.CANCELLED],
+  [InvoiceStatus.PAID]: [],
+  [InvoiceStatus.CANCELLED]: [],
+};
+
 export interface InvoiceItem {
   id: number;
   invoiceId: number;

@@ -12,6 +12,7 @@ import type { Backup } from "../services/backupService";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
+import { apiErrorMessage } from "../utils/apiError";
 
 function formatFileSize(bytes: number): string {
   if (bytes === 0) return "0 B";
@@ -139,7 +140,7 @@ export function BackupSection() {
       {createMutation.isError && (
         <Alert status="error" borderRadius="md" mb={4}>
           <AlertIcon />
-          {(createMutation.error as any)?.response?.data?.message || t("backup.createError")}
+          {apiErrorMessage(createMutation.error, t) || t("backup.createError")}
         </Alert>
       )}
 

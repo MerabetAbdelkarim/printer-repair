@@ -42,6 +42,10 @@ Last updated: 2026-10-03.
 - **`Decimal` in JSON**: `prisma/client.ts` overrides `Decimal.prototype.toJSON` to return numbers; the frontend treats amounts as `number`.
 - **401 handling** (`services/api.ts`): 401 from `/auth/login` is passed through; other 401 → `/login?session=expired`; 403 `PASSWORD_CHANGE_REQUIRED` → `/change-password`.
 - **`authenticate` is async** and sets `req.user` from the database (role included), not from the token.
+- **Optional text fields** in validators: always `optionalText` from `validators/common.ts` — a plain `z.string().optional()` stores `''`, which breaks unique columns (Printer.serialNumber) and makes "empty" two different values.
+- **Showing a server error**: use `apiErrorMessage(err, t)` from `utils/apiError.ts`, never `err.response.data.message` directly (the API speaks English). Add new server messages to its dictionary and both locales.
+- **Admin-only actions must be hidden for workers in the UI too**, not only rejected by the API (a silent 403 looks like a broken button). Check `user.role === Role.ADMIN` like WorkersPage/InvoicesPage.
+- **Layout breakpoint**: the fixed sidebar exists only at `lg` (≥ 992px); pages must fit 390px. Wide tables go in `overflowX="auto"`; negative margins must follow MainLayout padding (4 / 6 / 8).
 - **Route ids**: always `parseIdParam(req)` from `utils/params.ts` — a bare `parseInt` lets `abc` reach Prisma as `NaN` (500) and turns `12abc` into 12.
 - **Express 4 + async middleware**: pass errors with `next(err)`; a thrown error in an async function is not caught.
 - **Dev ports**: backend 3001, frontend 5173 (Vite proxies `/api`); `VITE_API_URL` is unused.

@@ -203,7 +203,8 @@ export function DashboardPage() {
           value={stats.total}
           icon={FiPackage}
           colorScheme="blue"
-          subtext={t("dashboard.kpi.totalHint")}
+          // The status cards below exclude archived orders, so say how many the total includes
+          subtext={stats.archived > 0 ? t("dashboard.kpi.totalHintArchived", { n: stats.archived }) : t("dashboard.kpi.totalHint")}
         />
         <StatCard
           label={t("dashboard.kpi.pending")}

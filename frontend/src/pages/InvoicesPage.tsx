@@ -13,6 +13,9 @@ import { customerService } from "../services/customerService";
 import { useTranslation } from "react-i18next";
 import { PageHeader, Section, ConfirmDialog } from "../components/ui";
 import type { CreateInvoiceInput } from "../types";
+import { useAuth } from "../hooks/useAuth";
+import { Role } from "../types";
+import { apiErrorMessage } from "../utils/apiError";
 
 const statusColor: Record<string, string> = {
   DRAFT: "gray", SENT: "blue", PAID: "green", OVERDUE: "orange", CANCELLED: "red",
@@ -28,6 +31,8 @@ export function InvoicesPage() {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const toast = useToast();
+  const { user } = useAuth();
+  const isAdmin = user?.role === Role.ADMIN;
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const { isOpen: isDelOpen, onOpen: onDelOpen, onClose: onDelClose } = useDisclosure();
   const { isOpen: isCreateOpen, onOpen: onCreateOpen, onClose: onCreateClose } = useDisclosure();
@@ -83,7 +88,7 @@ export function InvoicesPage() {
     },
     onError: (err: any) => toast({
       status: "error",
-      title: err?.response?.data?.message || t("invoices.deleteError"),
+      title: apiErrorMessage(err, t) || t("invoices.deleteError"),
     }),
   });
 
@@ -98,9 +103,11 @@ export function InvoicesPage() {
         title={t("invoices.title")}
         subtitle={t("invoices.subtitle")}
         actions={
-          <Button leftIcon={<FiPlus />} colorScheme="brand" onClick={onCreateOpen}>
-            {t("invoices.create")}
-          </Button>
+          isAdmin && (
+            <Button leftIcon={<FiPlus />} colorScheme="brand" onClick={onCreateOpen}>
+              {t("invoices.create")}
+            </Button>
+          )
         }
       />
 
@@ -147,9 +154,9 @@ export function InvoicesPage() {
                           <Tooltip label={t("invoices.view")}><IconButton aria-label="view" icon={<FiEye />} size="xs" variant="ghost" onClick={() => navigate(`/invoices/${inv.id}`)} /></Tooltip>
                           <Tooltip label={t("invoices.print")}><IconButton aria-label="print" icon={<FiPrinter />} size="xs" variant="ghost" onClick={() => navigate(`/invoices/${inv.id}`)} /></Tooltip>
                           {/* Only drafts can be deleted; an issued invoice is cancelled instead so its number stays unique */}
-                          <Tooltip label={inv.status === "DRAFT" ? t("invoices.delete") : t("invoices.deleteOnlyDraft")}>
+                          {isAdmin && <Tooltip label={inv.status === "DRAFT" ? t("invoices.delete") : t("invoices.deleteOnlyDraft")}>
                             <IconButton aria-label="delete" icon={<FiTrash2 />} size="xs" variant="ghost" colorScheme="red" isDisabled={inv.status !== "DRAFT"} onClick={() => { setDeleteId(inv.id); onDelOpen(); }} />
-                          </Tooltip>
+                          </Tooltip>}
                         </HStack>
                       </Td>
                     </Tr>
@@ -237,7 +244,7 @@ export function InvoicesPage() {
                 <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} size="sm" rows={2} />
               </FormControl>
 
-              {(createMut.isError) && <Text color="red.500" fontSize="xs">{(createMut.error as any)?.response?.data?.message || t("customerForm.generalError")}</Text>}
+              {(createMut.isError) && <Text color="red.500" fontSize="xs">{apiErrorMessage(createMut.error, t) || t("customerForm.generalError")}</Text>}
             </VStack>
           </ModalBody>
           <ModalFooter>

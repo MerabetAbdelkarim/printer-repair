@@ -49,6 +49,7 @@ Barrel `index.ts` files only re-export their directory and are omitted unless no
 | `customer.ts` | `createCustomerSchema`, `updateCustomerSchema` |
 | `printer.ts` | `createPrinterSchema`, `updatePrinterSchema` |
 | `repairOrder.ts` | `createRepairOrderSchema`, `updateRepairOrderSchema` |
+| `common.ts` | `optionalText` — trimmed optional text, empty → `null` (use for every optional free-text field) |
 | `invoiceValidator.ts` | `createInvoiceSchema`, `updateInvoiceSchema` (amounts ≤ 2 decimals) |
 
 ### Controllers (`src/controllers/`) — thin HTTP handlers
@@ -112,7 +113,7 @@ repositories are imported directly from their files.
 | `hooks/useAuth.ts` | Auth context hook |
 | `hooks/useKanban.ts` | Kanban data: per-status columns, load more, filters |
 | `hooks/useRepairOrdersView.ts` | Shared filters/state for board and table views |
-| `layouts/MainLayout.tsx` | App shell: sidebar + content |
+| `layouts/MainLayout.tsx` | App shell: fixed sidebar on ≥ lg; top bar + drawer below |
 
 ### Pages (`pages/`)
 
@@ -136,7 +137,7 @@ repositories are imported directly from their files.
 
 | File | Purpose |
 |---|---|
-| `Sidebar.tsx` | Navigation (Workers only for ADMIN), language and color mode |
+| `Sidebar.tsx` | `SidebarContent` (navigation, user, language, color mode), `Sidebar` (fixed, ≥ lg), `MobileTopBar` (menu button) |
 | `KanbanBoard.tsx` | Drag-and-drop board (dnd-kit); valid drops from `STATUS_TRANSITIONS` |
 | `BoardStats.tsx` | Counters above the board |
 | `TableView.tsx`, `ViewToggle.tsx` | Table view of orders; board/table switch (remembered) |
@@ -169,6 +170,7 @@ repositories are imported directly from their files.
 | `i18n/locales/ar.json`, `en.json` | Translations (flat keys; add every key to both) |
 | `theme/index.ts` | Chakra theme per direction (Cairo font for RTL), `brand` palette |
 | `utils/index.ts` | `getToken`, `setToken`, `removeToken`, `isAuthenticated` (checks `exp`) |
+| `utils/apiError.ts` | `apiErrorMessage(err, t)` — server error message in the interface language (dictionary of known messages, transition pattern, network/429) |
 
 ---
 

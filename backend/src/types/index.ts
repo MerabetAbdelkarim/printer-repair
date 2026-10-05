@@ -43,23 +43,23 @@ export interface ChangePasswordInput {
 export interface CreateCustomerInput {
   fullName: string;
   phone: string;
-  secondaryPhone?: string;
-  city?: string;
-  address?: string;
-  notes?: string;
+  secondaryPhone?: string | null;
+  city?: string | null;
+  address?: string | null;
+  notes?: string | null;
   isInstitution?: boolean;
-  taxId?: string;
+  taxId?: string | null;
 }
 
 export interface UpdateCustomerInput {
   fullName?: string;
   phone?: string;
-  secondaryPhone?: string;
-  city?: string;
-  address?: string;
-  notes?: string;
+  secondaryPhone?: string | null;
+  city?: string | null;
+  address?: string | null;
+  notes?: string | null;
   isInstitution?: boolean;
-  taxId?: string;
+  taxId?: string | null;
 }
 
 export interface CustomerFilters {
@@ -74,17 +74,17 @@ export interface CreatePrinterInput {
   customerId: number;
   brand: string;
   model: string;
-  serialNumber?: string;
-  printerType?: string;
-  color?: string;
+  serialNumber?: string | null;
+  printerType?: string | null;
+  color?: string | null;
 }
 
 export interface UpdatePrinterInput {
   brand?: string;
   model?: string;
-  serialNumber?: string;
-  printerType?: string;
-  color?: string;
+  serialNumber?: string | null;
+  printerType?: string | null;
+  color?: string | null;
 }
 
 export interface PrinterFilters {

@@ -14,6 +14,7 @@ import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
 import { PageHeader, LoadingState, ErrorState, ConfirmDialog, HistoryCounts } from "../components/ui";
 import { DataTable, Column } from "../components/table";
+import { apiErrorMessage } from "../utils/apiError";
 
 
 
@@ -226,7 +227,7 @@ export function CustomersPage() {
             )}
             {actionError && (
               <Text color="red.500" fontSize="sm" mt={2}>
-                {actionError?.response?.data?.message || t("customerForm.generalError")}
+                {apiErrorMessage(actionError, t) || t("customerForm.generalError")}
               </Text>
             )}
           </>
@@ -307,7 +308,7 @@ export function CustomersPage() {
         onSort={handleSort}
         onRowClick={handleView}
         rowKey={(c) => c.id}
-        emptyMessage={t("customers.loadingError")}
+        emptyMessage={t("customers.noResults")}
         skeletonRows={Math.min(limit, 10)}
         pagination={data ? {
           page: data.page,

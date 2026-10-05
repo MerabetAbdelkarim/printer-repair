@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalText } from "./common";
 
 export const createPrinterSchema = z.object({
   customerId: z.number({ required_error: "Customer is required" }),
@@ -8,17 +9,17 @@ export const createPrinterSchema = z.object({
   model: z
     .string({ required_error: "Model is required" })
     .min(1, "Model cannot be empty"),
-  serialNumber: z.string().optional(),
-  printerType: z.string().optional(),
-  color: z.string().optional(),
+  serialNumber: optionalText,
+  printerType: optionalText,
+  color: optionalText,
 });
 
 export const updatePrinterSchema = z.object({
   brand: z.string().min(1, "Brand cannot be empty").optional(),
   model: z.string().min(1, "Model cannot be empty").optional(),
-  serialNumber: z.string().optional(),
-  printerType: z.string().optional(),
-  color: z.string().optional(),
+  serialNumber: optionalText,
+  printerType: optionalText,
+  color: optionalText,
 });
 
 export type CreatePrinterSchema = z.infer<typeof createPrinterSchema>;

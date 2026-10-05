@@ -5,6 +5,7 @@ import type { KanbanData, RepairOrder, KanbanColumnData } from "../types";
 import { STATUS_ORDER } from "../types";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@chakra-ui/react";
+import { apiErrorMessage } from "../utils/apiError";
 
 const CARDS_PER_PAGE = 20;
 const INITIAL_LIMIT = 40;
@@ -183,13 +184,15 @@ export function useKanban(filters: {
       return { previous };
     },
     onSuccess: () => {
+      // The board updated optimistically; the counters above it come from a separate query
+      queryClient.invalidateQueries({ queryKey: ["repair-orders-stats"] });
       toast({
         title: t("repairOrders.toast.statusUpdated"),
         status: "success",
         duration: 2000,
       });
     },
-    onError: (_err: any, _variables: any, context: any) => {
+    onError: (err: any, _variables: any, context: any) => {
       if (context?.previous) {
         for (const [key, data] of context.previous) {
           queryClient.setQueryData(key, data);
@@ -197,6 +200,7 @@ export function useKanban(filters: {
       }
       toast({
         title: t("repairOrders.toast.updateFailed"),
+        description: apiErrorMessage(err, t),
         status: "error",
         duration: 4000,
       });
