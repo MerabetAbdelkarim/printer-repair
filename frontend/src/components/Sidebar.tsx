@@ -2,7 +2,7 @@ import { Box, Flex, Text, VStack, Button, useColorMode, IconButton } from "@chak
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
-import { FiSun, FiMoon, FiHome, FiUsers, FiSettings, FiLogOut, FiGlobe, FiBookOpen, FiTool, FiPrinter, FiFileText, FiMenu } from "react-icons/fi";
+import { FiSun, FiMoon, FiHome, FiSettings, FiLogOut, FiGlobe, FiBookOpen, FiTool, FiPrinter, FiFileText, FiMenu } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 export const SIDEBAR_WIDTH = "260px";
@@ -18,7 +18,6 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   const navItems = [
     { label: t("nav.dashboard"), path: "/dashboard", icon: FiHome, show: true },
-    { label: t("nav.workers"), path: "/workers", icon: FiUsers, show: user?.role === Role.ADMIN },
     { label: t("nav.customers"), path: "/customers", icon: FiBookOpen, show: true },
     { label: t("nav.printers"), path: "/printers", icon: FiPrinter, show: true },
     { label: t("nav.repairOrders"), path: "/repair-orders", icon: FiTool, show: true },
