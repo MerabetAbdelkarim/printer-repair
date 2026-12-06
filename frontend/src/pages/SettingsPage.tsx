@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Section, PageHeader } from "../components/ui";
 import { BackupSection } from "../components/BackupSection";
 import { ChangePasswordForm } from "../components/ChangePasswordForm";
+import { WorkersPage } from "./WorkersPage";
 import { backupService } from "../services/backupService";
 import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
@@ -28,6 +29,13 @@ export function SettingsPage() {
       <Section maxW="500px">
         <ChangePasswordForm />
       </Section>
+
+      {isAdmin && (
+        <>
+          <Divider my={8} />
+          <WorkersPage />
+        </>
+      )}
 
       {isAdmin && backupsEnabled && (
         <>
