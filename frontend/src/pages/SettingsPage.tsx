@@ -1,4 +1,4 @@
-import { Box, Divider } from "@chakra-ui/react";
+import { Box, Tabs, TabList, TabPanels, Tab, TabPanel } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Section, PageHeader } from "../components/ui";
@@ -14,7 +14,7 @@ export function SettingsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === Role.ADMIN;
 
-  // Hosted deployments rely on the database provider's backups, so the section is hidden there
+  // Hosted deployments rely on the database provider's backups, so the tab is hidden there
   const { data: backupsEnabled } = useQuery({
     queryKey: ["backup-feature"],
     queryFn: () => backupService.isFeatureEnabled(),
@@ -24,25 +24,36 @@ export function SettingsPage() {
 
   return (
     <Box>
-      <PageHeader title={t("settings.title")} subtitle={t("settings.changePassword")} />
+      <PageHeader title={t("settings.title")} />
 
-      <Section maxW="500px">
-        <ChangePasswordForm />
-      </Section>
+      {/* isLazy: each section loads only when its tab is opened */}
+      <Tabs variant="enclosed" colorScheme="brand" isLazy>
+        <TabList>
+          {isAdmin && <Tab>{t("nav.workers")}</Tab>}
+          <Tab>{t("settings.changePassword")}</Tab>
+          {isAdmin && backupsEnabled && <Tab>{t("backup.title")}</Tab>}
+        </TabList>
 
-      {isAdmin && (
-        <>
-          <Divider my={8} />
-          <WorkersPage />
-        </>
-      )}
+        <TabPanels>
+          {isAdmin && (
+            <TabPanel px={0}>
+              <WorkersPage />
+            </TabPanel>
+          )}
 
-      {isAdmin && backupsEnabled && (
-        <>
-          <Divider my={8} />
-          <BackupSection />
-        </>
-      )}
+          <TabPanel px={0}>
+            <Section maxW="500px">
+              <ChangePasswordForm />
+            </Section>
+          </TabPanel>
+
+          {isAdmin && backupsEnabled && (
+            <TabPanel px={0}>
+              <BackupSection />
+            </TabPanel>
+          )}
+        </TabPanels>
+      </Tabs>
     </Box>
   );
 }
