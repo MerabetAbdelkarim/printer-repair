@@ -2,7 +2,6 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { MainLayout } from "../layouts/MainLayout";
 import { LoginPage } from "../pages/LoginPage";
 import { DashboardPage } from "../pages/DashboardPage";
-import { WorkersPage } from "../pages/WorkersPage";
 import { CustomersPage } from "../pages/CustomersPage";
 import { CustomerDetailsPage } from "../pages/CustomerDetailsPage";
 import { RepairOrdersPage } from "../pages/RepairOrdersPage";
@@ -17,7 +16,6 @@ import { NotFoundPage } from "../pages/NotFoundPage";
 import { UnauthorizedPage } from "../pages/UnauthorizedPage";
 import { ChangePasswordRequiredPage } from "../pages/ChangePasswordRequiredPage";
 import { ProtectedRoute } from "../components/ProtectedRoute";
-import { Role } from "../types";
 
 export const router = createBrowserRouter([
   {
@@ -46,18 +44,6 @@ export const router = createBrowserRouter([
           {
             path: "dashboard",
             element: <DashboardPage />,
-          },
-          {
-            path: "workers",
-            element: (
-              <ProtectedRoute allowedRoles={[Role.ADMIN]} />
-            ),
-            children: [
-              {
-                index: true,
-                element: <WorkersPage />,
-              },
-            ],
           },
           {
             path: "repair-orders",
