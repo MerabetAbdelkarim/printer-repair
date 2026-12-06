@@ -33,13 +33,9 @@ export function Pagination({
   const isRtl = direction === "rtl";
   const mutedFg = colorMode === "dark" ? "gray.400" : "gray.500";
 
-  if (total !== undefined && total === 0) return null;
-
-  const startItem = total !== undefined ? (page - 1) * limit + 1 : 0;
-  const endItem = total !== undefined ? Math.min(page * limit, total) : 0;
-
-  const rtlIconStyle = isRtl ? { transform: "scaleX(-1)" } as React.CSSProperties : undefined;
-
+  // Every hook must run on every render — keep this useCallback ABOVE the early return below,
+  // otherwise a render with total === 0 (e.g. an empty search result) runs one hook fewer than
+  // the previous render and React throws error #300 ("Rendered fewer hooks than expected").
   const getPageNumbers = useCallback(() => {
     const pages: (number | "...")[] = [];
     const delta = 1;
@@ -55,6 +51,13 @@ export function Pagination({
 
     return pages;
   }, [page, totalPages]);
+
+  if (total !== undefined && total === 0) return null;
+
+  const startItem = total !== undefined ? (page - 1) * limit + 1 : 0;
+  const endItem = total !== undefined ? Math.min(page * limit, total) : 0;
+
+  const rtlIconStyle = isRtl ? { transform: "scaleX(-1)" } as React.CSSProperties : undefined;
 
   return (
     <HStack justify="space-between" mt={4} px={1} flexWrap="wrap" gap={2}>
