@@ -14,6 +14,7 @@ import {
   IconButton,
   Alert,
   AlertIcon,
+  Flex,
 } from "@chakra-ui/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,7 +22,7 @@ import { z } from "zod";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiGlobe } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 const createLoginSchema = (t: (key: string) => string) =>
@@ -33,7 +34,7 @@ const createLoginSchema = (t: (key: string) => string) =>
 type LoginForm = z.infer<ReturnType<typeof createLoginSchema>>;
 
 export function LoginPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
   const { colorMode } = useColorMode();
@@ -53,6 +54,11 @@ export function LoginPage() {
 
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get("session") === "expired";
+
+  // Switch between Arabic and English; the "nav.language" label shows the language you'd switch to.
+  const toggleLanguage = () => {
+    i18n.changeLanguage(i18n.language === "ar" ? "en" : "ar");
+  };
 
   const onSubmit = async (data: LoginForm) => {
     setIsLoading(true);
@@ -91,6 +97,18 @@ export function LoginPage() {
         borderColor={colorMode === "dark" ? "gray.700" : "gray.100"}
       >
         <VStack spacing={6} align="stretch">
+          <Flex justify="flex-end">
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<FiGlobe />}
+              onClick={toggleLanguage}
+              color="gray.500"
+            >
+              {t("nav.language")}
+            </Button>
+          </Flex>
+
           <VStack spacing={1}>
             <Text fontSize="2xl" fontWeight="bold" color="brand.500">
               {t("login.title")}
