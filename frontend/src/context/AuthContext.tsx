@@ -3,6 +3,7 @@ import { Role } from "../types";
 import { authService } from "../services";
 import { LoginInput } from "../types";
 import { setToken, removeToken, isAuthenticated } from "../utils";
+import { clearSnapshot, refreshSnapshot } from "../offline/snapshotStore";
 
 interface AuthState {
   user: {
@@ -42,11 +43,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: response.user as AuthState["user"],
       isAuthenticated: true,
     });
+    // Keep a copy on the device for working while offline
+    void refreshSnapshot();
   }, []);
 
   const logout = useCallback(() => {
     removeToken();
     localStorage.removeItem("auth_user");
+    // Customer data must not stay on the device after logout
+    clearSnapshot();
     setState({
       user: null,
       isAuthenticated: false,
@@ -54,12 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const markPasswordChanged = useCallback(() => {
-    setState((prev) => {
-      if (!prev.user) return prev;
-      const user = { ...prev.user, mustChangePassword: false };
-      localStorage.setItem("auth_user", JSON.stringify(user));
-      return { ...prev, user };
-    });
+    // Update storage first (not inside the state updater, which React may run later or twice)
+    const stored = localStorage.getItem("auth_user");
+    if (stored) {
+      localStorage.setItem("auth_user", JSON.stringify({ ...JSON.parse(stored), mustChangePassword: false }));
+    }
+    setState((prev) => (prev.user ? { ...prev, user: { ...prev.user, mustChangePassword: false } } : prev));
+    // The snapshot is refused until the password is changed: fetch it now
+    void refreshSnapshot();
   }, []);
 
   return (

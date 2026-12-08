@@ -13,6 +13,13 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
+      // Run even when the browser reports no network: reads are then answered from the on-device
+      // copy (offline/), instead of React Query pausing them
+      networkMode: "always",
+    },
+    mutations: {
+      // Never hold a change and send it later without the user knowing: fail at once instead
+      networkMode: "always",
     },
   },
 });

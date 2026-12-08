@@ -28,6 +28,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { repairOrderService } from "../services";
 import { RepairOrder } from "../types";
 import { useTranslation } from "react-i18next";
+import { apiErrorMessage } from "../utils/apiError";
 
 const editSchema = z.object({
   customerProblem: z.string().optional().or(z.literal("")),
@@ -99,7 +100,7 @@ export function RepairOrderEditModal({ isOpen, onClose, orderId, onSuccess }: Re
       onClose();
     },
     onError: (err: Error) => {
-      setError(err.message);
+      setError(apiErrorMessage(err, t) ?? err.message);
     },
   });
 

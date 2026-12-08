@@ -126,6 +126,14 @@ export function useConnectionStatus(): ConnectionState {
   return useSyncExternalStore(subscribe, () => state);
 }
 
+/** Current state outside React (API layer) */
+export function getConnectionState(): ConnectionState {
+  return state;
+}
+
+/** Subscribe outside React; returns the unsubscribe function */
+export const subscribeConnection = subscribe;
+
 // ---- Wiring (runs once, imported from main.tsx) ----
 
 window.addEventListener("offline", () => {

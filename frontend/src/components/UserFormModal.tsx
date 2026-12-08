@@ -24,6 +24,7 @@ import { userService } from "../services";
 import { User, Role } from "../types";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { apiErrorMessage } from "../utils/apiError";
 
 const createSchemas = (tr: (key: string) => string) => {
   const createUserSchema = z.object({
@@ -111,7 +112,7 @@ export function UserFormModal({ isOpen, onClose, user, isEditing, onSuccess }: U
       userService.create(data as { fullName: string; username: string; password: string; role: Role }),
     onSuccess,
     onError: (err: Error) => {
-      setError(err.message);
+      setError(apiErrorMessage(err, t) ?? err.message);
     },
   });
 
@@ -126,7 +127,7 @@ export function UserFormModal({ isOpen, onClose, user, isEditing, onSuccess }: U
     },
     onSuccess,
     onError: (err: Error) => {
-      setError(err.message);
+      setError(apiErrorMessage(err, t) ?? err.message);
     },
   });
 

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Box, Drawer, DrawerOverlay, DrawerContent, useDisclosure, useColorMode } from "@chakra-ui/react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar, SidebarContent, MobileTopBar, SIDEBAR_WIDTH } from "../components/Sidebar";
+import { OfflineNotice } from "../offline/OfflineNotice";
 
 export function MainLayout() {
   const menu = useDisclosure();
@@ -27,6 +28,7 @@ export function MainLayout() {
       </Drawer>
 
       <Box marginStart={{ base: 0, lg: SIDEBAR_WIDTH }} p={{ base: 4, md: 6, lg: 8 }} minH="100vh" minW={0}>
+        <OfflineNotice />
         <Outlet />
       </Box>
     </Box>

@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import i18n from "../i18n";
+import { OFFLINE_WRITE_BLOCKED } from "../offline/offlineAdapter";
 
 // The API answers in English; known messages are shown in the interface language instead.
 // Unknown messages are shown as they are, so a new server message is never hidden.
@@ -44,6 +45,7 @@ function statusLabel(t: TFunction, status: string): string {
 }
 
 export function apiErrorMessage(err: unknown, t: TFunction): string | undefined {
+  if ((err as { code?: string })?.code === OFFLINE_WRITE_BLOCKED) return t("offline.writeBlocked");
   const response = (err as { response?: { status?: number; data?: { message?: string } } })?.response;
   if (!response) return err ? t("apiErrors.network") : undefined;
   if (response.status === 429) return t("login.tooManyAttempts");

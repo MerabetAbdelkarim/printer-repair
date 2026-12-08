@@ -6,6 +6,7 @@ import repairOrderRoutes from "./repairOrderRoutes";
 import printerRoutes from "./printerRoutes";
 import backupRoutes from "./backupRoutes";
 import invoiceRoutes from "./invoiceRoutes";
+import offlineRoutes from "./offlineRoutes";
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use("/repair-orders", repairOrderRoutes);
 router.use("/printers", printerRoutes);
 router.use("/backups", backupRoutes);
 router.use("/invoices", invoiceRoutes);
+router.use("/offline", offlineRoutes);
 
 export default router;

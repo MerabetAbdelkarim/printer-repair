@@ -27,6 +27,7 @@ import { customerService } from "../services";
 import { Customer } from "../types";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { apiErrorMessage } from "../utils/apiError";
 
 const createCustomerSchema = z.object({
   fullName: z
@@ -153,15 +154,11 @@ export function CustomerFormModal({ isOpen, onClose, customer, isEditing, onSucc
   }, [customer, reset, isOpen]);
 
   const getErrorMessage = (err: unknown): string => {
-    if (axios.isAxiosError(err) && err.response) {
-      if (err.response.status === 409) {
-        return t("customerForm.duplicatePhone");
-      }
-      if (err.response.data && typeof err.response.data === "object" && "message" in err.response.data) {
-        return (err.response.data as { message: string }).message;
-      }
+    if (axios.isAxiosError(err) && err.response?.status === 409) {
+      return t("customerForm.duplicatePhone");
     }
-    return t("customerForm.generalError");
+    // Translated server message, or the offline / network explanation
+    return apiErrorMessage(err, t) ?? t("customerForm.generalError");
   };
 
   const createMutation = useMutation({

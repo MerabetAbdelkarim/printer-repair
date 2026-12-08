@@ -1,9 +1,13 @@
 import axios from "axios";
 import { getToken, removeToken } from "../utils";
 import { reportApiFailure } from "../connection/connectionStatus";
+import { createOfflineAdapter } from "../offline/offlineAdapter";
+import { clearSnapshot } from "../offline/snapshotStore";
 
 const api = axios.create({
   baseURL: "/api",
+  // Reads fall back to the on-device copy when the server cannot be reached (see offline/)
+  adapter: createOfflineAdapter(axios.getAdapter(axios.defaults.adapter)),
   headers: {
     "Content-Type": "application/json",
   },
@@ -31,6 +35,7 @@ api.interceptors.response.use(
       // Session expired, or the account was disabled or deleted
       removeToken();
       localStorage.removeItem("auth_user");
+      clearSnapshot();
       if (window.location.pathname !== "/login") {
         window.location.href = "/login?session=expired";
       }
