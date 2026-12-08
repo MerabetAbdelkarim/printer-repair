@@ -7,7 +7,7 @@ import { onConnectionRestored, getConnectionState } from "../connection/connecti
  * keep searching and showing records when the internet or the server is down (see localApi.ts).
  *
  * - Stored in IndexedDB (2-3 MB does not fit comfortably in localStorage) and tied to the user.
- * - Refreshed on login, when the app opens, every few minutes, after each successful change,
+ * - Refreshed on login, when the app opens, every 15 minutes, after each successful change,
  *   and when the connection comes back.
  * - Deleted on logout and when the session expires: customer data must not outlive the session.
  */
@@ -99,7 +99,9 @@ interface StoredSnapshot {
   snapshot: Snapshot;
 }
 
-const REFRESH_EVERY_MS = 5 * 60 * 1000;
+// Every 15 min (~300 KB each): fresh enough for the shop, light on mobile data.
+// Saved changes still trigger their own refresh (REFRESH_AFTER_CHANGE_MS).
+const REFRESH_EVERY_MS = 15 * 60 * 1000;
 // After a change is saved, wait a little so several quick changes cause a single download
 const REFRESH_AFTER_CHANGE_MS = 5000;
 
