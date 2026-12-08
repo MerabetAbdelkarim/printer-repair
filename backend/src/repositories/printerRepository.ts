@@ -218,6 +218,24 @@ export const printerRepository = {
     });
   },
 
+  /** Brands and their models, most used first: suggestions when entering a new printer */
+  async catalog() {
+    const rows = await prisma.printer.groupBy({
+      by: ["brand", "model"],
+      _count: { _all: true },
+    });
+    const brands = new Map<string, { count: number; models: { model: string; count: number }[] }>();
+    for (const row of rows) {
+      const entry = brands.get(row.brand) ?? { count: 0, models: [] };
+      entry.count += row._count._all;
+      entry.models.push({ model: row.model, count: row._count._all });
+      brands.set(row.brand, entry);
+    }
+    return [...brands.entries()]
+      .sort((a, b) => b[1].count - a[1].count)
+      .map(([brand, e]) => ({ brand, models: e.models.sort((a, b) => b.count - a.count).map((m) => m.model) }));
+  },
+
   async search(q: string, limit: number = 10) {
     return prisma.printer.findMany({
       where: {

@@ -53,6 +53,10 @@ export const printerService = {
     return [];
   },
 
+  async catalog() {
+    return printerRepository.catalog();
+  },
+
   async create(input: CreatePrinterInput) {
     if (input.serialNumber) {
       const existing = await printerRepository.findBySerial(input.serialNumber);

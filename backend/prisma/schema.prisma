@@ -71,6 +71,8 @@ model RepairOrder {
   diagnosis        String?
   partsReplaced    String?
   notes            String?
+  // Toner cartridge left with the printer at intake (cables are never accepted)
+  cartridgeReceived Boolean  @default(false)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 

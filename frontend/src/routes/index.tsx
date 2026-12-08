@@ -5,7 +5,7 @@ import { DashboardPage } from "../pages/DashboardPage";
 import { CustomersPage } from "../pages/CustomersPage";
 import { CustomerDetailsPage } from "../pages/CustomerDetailsPage";
 import { RepairOrdersPage } from "../pages/RepairOrdersPage";
-import { CreateRepairOrderPage } from "../pages/CreateRepairOrderPage";
+import { QuickIntakePage } from "../pages/QuickIntakePage";
 import { RepairOrderDetailsPage } from "../pages/RepairOrderDetailsPage";
 import { PrintersPage } from "../pages/PrintersPage";
 import { PrinterDetailsPage } from "../pages/PrinterDetailsPage";
@@ -54,7 +54,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "create",
-                element: <CreateRepairOrderPage />,
+                element: <QuickIntakePage />,
               },
               {
                 path: "new",

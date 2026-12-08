@@ -55,6 +55,19 @@ export const repairOrderController = {
     }
   },
 
+  async intake(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const order = await repairOrderService.intake(req.body, req.user!.userId);
+      res.status(201).json({
+        success: true,
+        message: "Repair order created successfully",
+        data: order,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async update(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const order = await repairOrderService.update(parseId(req), req.body);

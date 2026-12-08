@@ -19,6 +19,8 @@ import {
   Center,
   Box,
   Text,
+  Switch,
+  Flex,
   useColorMode,
 } from "@chakra-ui/react";
 import { useForm } from "react-hook-form";
@@ -36,6 +38,7 @@ const editSchema = z.object({
   diagnosis: z.string().optional().or(z.literal("")),
   partsReplaced: z.string().optional().or(z.literal("")),
   notes: z.string().optional().or(z.literal("")),
+  cartridgeReceived: z.boolean(),
 });
 
 type EditForm = z.infer<typeof editSchema>;
@@ -71,6 +74,7 @@ export function RepairOrderEditModal({ isOpen, onClose, orderId, onSuccess }: Re
       diagnosis: "",
       partsReplaced: "",
       notes: "",
+      cartridgeReceived: false,
     },
   });
 
@@ -82,6 +86,7 @@ export function RepairOrderEditModal({ isOpen, onClose, orderId, onSuccess }: Re
         diagnosis: order.diagnosis || "",
         partsReplaced: order.partsReplaced || "",
         notes: order.notes || "",
+        cartridgeReceived: order.cartridgeReceived ?? false,
       });
     }
   }, [order, reset]);
@@ -94,6 +99,7 @@ export function RepairOrderEditModal({ isOpen, onClose, orderId, onSuccess }: Re
         diagnosis: data.diagnosis || undefined,
         partsReplaced: data.partsReplaced || undefined,
         notes: data.notes || undefined,
+        cartridgeReceived: data.cartridgeReceived,
       }),
     onSuccess: () => {
       onSuccess();
@@ -170,6 +176,11 @@ export function RepairOrderEditModal({ isOpen, onClose, orderId, onSuccess }: Re
                     </FormControl>
                   </SimpleGrid>
                 </Box>
+
+                <Flex as="label" align="center" justify="space-between" p={4} borderRadius="lg" bg={bgColor} borderWidth="1px" borderColor={borderColor} cursor="pointer">
+                  <Text fontSize="sm" fontWeight="bold">{t("intake.cartridge")}</Text>
+                  <Switch colorScheme="brand" {...register("cartridgeReceived")} />
+                </Flex>
 
                 <Box p={4} borderRadius="lg" bg={bgColor} borderWidth="1px" borderColor={borderColor}>
                   <Text fontSize="sm" fontWeight="bold" mb={3}>

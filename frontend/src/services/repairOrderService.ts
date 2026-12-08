@@ -5,6 +5,7 @@ import {
   KanbanData,
   PaginatedRepairOrders,
   CreateRepairOrderInput,
+  IntakeInput,
   UpdateRepairOrderInput,
   RepairOrderFilters,
   ApiResponse,
@@ -54,6 +55,11 @@ export const repairOrderService = {
 
   async create(input: CreateRepairOrderInput): Promise<RepairOrder> {
     const response = await api.post<ApiResponse<RepairOrder>>("/repair-orders", input);
+    return response.data.data;
+  },
+
+  async intake(input: IntakeInput): Promise<RepairOrder> {
+    const response = await api.post<ApiResponse<RepairOrder>>("/repair-orders/intake", input);
     return response.data.data;
   },
 

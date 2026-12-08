@@ -41,6 +41,14 @@ export const printerController = {
     }
   },
 
+  async catalog(_req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      res.status(200).json({ success: true, data: await printerService.catalog() });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async search(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const result = await printerService.search({

@@ -6,6 +6,7 @@ import {
   CreatePrinterInput,
   UpdatePrinterInput,
   PrinterFilters,
+  PrinterCatalogEntry,
   ApiResponse,
 } from "../types";
 
@@ -45,6 +46,12 @@ export const printerService = {
     if (params.repairNumber) query.repairNumber = params.repairNumber;
 
     const response = await api.get<ApiResponse<Printer[]>>("/printers/search", { params: query });
+    return response.data.data;
+  },
+
+  /** Known brands with their models, most used first */
+  async catalog(): Promise<PrinterCatalogEntry[]> {
+    const response = await api.get<ApiResponse<PrinterCatalogEntry[]>>("/printers/catalog");
     return response.data.data;
   },
 

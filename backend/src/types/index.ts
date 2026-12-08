@@ -106,6 +106,7 @@ export interface CreateRepairOrderInput {
   diagnosis?: string;
   partsReplaced?: string;
   notes?: string;
+  cartridgeReceived?: boolean;
 }
 
 export interface UpdateRepairOrderInput {
@@ -115,6 +116,7 @@ export interface UpdateRepairOrderInput {
   partsReplaced?: string;
   notes?: string;
   status?: string;
+  cartridgeReceived?: boolean;
 }
 
 export interface UserFilters {

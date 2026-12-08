@@ -143,6 +143,7 @@ export function RepairOrderDetailsPage() {
             <InfoRow label={t("repairOrders.table.status")} value={<Badge colorScheme={(STATUS_COLORS[order.status] || "gray").split(".")[0] as any}>{t(`repairOrders.status.${order.status}`)}</Badge>} />
             <InfoRow label={t("repairOrders.table.receivedDate")} value={new Date(order.receivedAt).toLocaleDateString()} />
             <InfoRow label={t("repairOrders.table.createdBy")} value={order.createdByUser.fullName} />
+            <InfoRow label={t("intake.cartridgeLabel")} value={order.cartridgeReceived ? t("intake.cartridgeYes") : t("intake.cartridgeNo")} />
           </SimpleGrid>
         </Section>
 

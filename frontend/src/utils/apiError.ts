@@ -20,6 +20,7 @@ const KNOWN_MESSAGES: Record<string, string> = {
   "Only draft invoices can have their items, tax or discount changed.": "apiErrors.invoiceAmountsLocked",
   "Phone number already exists": "apiErrors.phoneExists",
   "Printer not found": "apiErrors.printerNotFound",
+  "This printer belongs to another customer": "apiErrors.printerOtherCustomer",
   "Repair order not found": "apiErrors.orderNotFound",
   "The new password must be different from the current one": "apiErrors.samePassword",
   "This customer has repair orders or invoices and cannot be deleted.": "customers.keepHistory",

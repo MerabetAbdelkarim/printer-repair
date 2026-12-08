@@ -1,6 +1,8 @@
 import prisma from "../prisma/client";
 import { Prisma } from "@prisma/client";
 import { lockNumbering, nextNumber, NUMBERING_LOCKS } from "../utils/numbering";
+import { BadRequestError, ConflictError, NotFoundError } from "../utils/errors";
+import type { IntakeSchema } from "../validators/repairOrder";
 import {
   CreateRepairOrderInput,
   UpdateRepairOrderInput,
@@ -21,6 +23,7 @@ const repairOrderSelect = {
   diagnosis: true,
   partsReplaced: true,
   notes: true,
+  cartridgeReceived: true,
   createdAt: true,
   updatedAt: true,
   customer: {
@@ -75,6 +78,37 @@ const repairOrderListSelect = {
     },
   },
 } satisfies Prisma.RepairOrderSelect;
+
+// Number generation and insert share one locked transaction, so concurrent creates never collide
+async function insertNumberedOrder(
+  tx: Prisma.TransactionClient,
+  data: CreateRepairOrderInput & { createdBy: number }
+) {
+  await lockNumbering(tx, NUMBERING_LOCKS.repairOrder);
+
+  const prefix = `PR-${new Date().getFullYear()}-`;
+  const latest = await tx.repairOrder.findFirst({
+    where: { orderNumber: { startsWith: prefix } },
+    orderBy: { orderNumber: "desc" },
+    select: { orderNumber: true },
+  });
+
+  return tx.repairOrder.create({
+    data: {
+      orderNumber: nextNumber(prefix, latest?.orderNumber),
+      customerId: data.customerId,
+      printerId: data.printerId,
+      createdBy: data.createdBy,
+      customerProblem: data.customerProblem ?? null,
+      technicianNotes: data.technicianNotes ?? null,
+      diagnosis: data.diagnosis ?? null,
+      partsReplaced: data.partsReplaced ?? null,
+      notes: data.notes ?? null,
+      cartridgeReceived: data.cartridgeReceived ?? false,
+    },
+    select: repairOrderSelect,
+  });
+}
 
 export const repairOrderRepository = {
   async findAll(filters: RepairOrderFilters) {
@@ -175,31 +209,48 @@ export const repairOrderRepository = {
     });
   },
 
-  // Number generation and insert share one locked transaction, so concurrent creates never collide
   async create(data: CreateRepairOrderInput & { createdBy: number }) {
+    return prisma.$transaction((tx) => insertNumberedOrder(tx, data));
+  },
+
+  /**
+   * Counter intake: creates the customer and/or printer when they are new, then the order, in one
+   * transaction. If any part fails (duplicate phone or serial, printer of another customer...),
+   * nothing is saved, so no customer or printer is left without its order.
+   */
+  async intake(input: IntakeSchema, createdBy: number) {
     return prisma.$transaction(async (tx) => {
-      await lockNumbering(tx, NUMBERING_LOCKS.repairOrder);
+      let customerId = input.customerId;
+      if (input.newCustomer) {
+        if (await tx.customer.findUnique({ where: { phone: input.newCustomer.phone } })) {
+          throw new ConflictError("Phone number already exists");
+        }
+        customerId = (await tx.customer.create({ data: input.newCustomer, select: { id: true } })).id;
+      } else if (!(await tx.customer.findUnique({ where: { id: customerId }, select: { id: true } }))) {
+        throw new NotFoundError("Customer not found");
+      }
 
-      const prefix = `PR-${new Date().getFullYear()}-`;
-      const latest = await tx.repairOrder.findFirst({
-        where: { orderNumber: { startsWith: prefix } },
-        orderBy: { orderNumber: "desc" },
-        select: { orderNumber: true },
-      });
+      let printerId = input.printerId;
+      if (input.newPrinter) {
+        const { serialNumber } = input.newPrinter;
+        if (serialNumber && (await tx.printer.findUnique({ where: { serialNumber } }))) {
+          throw new ConflictError("A printer with this serial number already exists");
+        }
+        printerId = (await tx.printer.create({ data: { ...input.newPrinter, customerId: customerId! }, select: { id: true } })).id;
+      } else {
+        const printer = await tx.printer.findUnique({ where: { id: printerId }, select: { customerId: true } });
+        if (!printer) throw new NotFoundError("Printer not found");
+        if (printer.customerId !== customerId) throw new BadRequestError("This printer belongs to another customer");
+      }
 
-      return tx.repairOrder.create({
-        data: {
-          orderNumber: nextNumber(prefix, latest?.orderNumber),
-          customerId: data.customerId,
-          printerId: data.printerId,
-          createdBy: data.createdBy,
-          customerProblem: data.customerProblem ?? null,
-          technicianNotes: data.technicianNotes ?? null,
-          diagnosis: data.diagnosis ?? null,
-          partsReplaced: data.partsReplaced ?? null,
-          notes: data.notes ?? null,
-        },
-        select: repairOrderSelect,
+      return insertNumberedOrder(tx, {
+        customerId: customerId!,
+        printerId: printerId!,
+        createdBy,
+        customerProblem: input.customerProblem || undefined,
+        technicianNotes: input.technicianNotes || undefined,
+        notes: input.notes || undefined,
+        cartridgeReceived: input.cartridgeReceived,
       });
     });
   },
@@ -213,6 +264,7 @@ export const repairOrderRepository = {
     if (data.technicianNotes !== undefined) updateData.technicianNotes = data.technicianNotes;
     if (data.diagnosis !== undefined) updateData.diagnosis = data.diagnosis;
     if (data.partsReplaced !== undefined) updateData.partsReplaced = data.partsReplaced;
+    if (data.cartridgeReceived !== undefined) updateData.cartridgeReceived = data.cartridgeReceived;
 
     return prisma.repairOrder.update({
       where: { id },

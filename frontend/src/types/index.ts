@@ -237,6 +237,7 @@ export interface RepairOrder {
   diagnosis: string | null;
   partsReplaced: string | null;
   notes: string | null;
+  cartridgeReceived: boolean;
   createdAt: string;
   updatedAt: string;
   customer: {
@@ -310,6 +311,24 @@ export interface UpdateRepairOrderInput {
   partsReplaced?: string;
   notes?: string;
   status?: string;
+  cartridgeReceived?: boolean;
+}
+
+/** Counter intake: existing or new customer and printer, plus the order, saved together */
+export interface IntakeInput {
+  customerId?: number;
+  newCustomer?: { fullName: string; phone: string };
+  printerId?: number;
+  newPrinter?: { brand: string; model: string; serialNumber?: string; printerType?: string; color?: string };
+  customerProblem?: string;
+  technicianNotes?: string;
+  notes?: string;
+  cartridgeReceived?: boolean;
+}
+
+export interface PrinterCatalogEntry {
+  brand: string;
+  models: string[];
 }
 
 export interface RepairOrderFilters {

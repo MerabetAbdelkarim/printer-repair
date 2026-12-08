@@ -10,6 +10,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get("/search", printerController.search);
+router.get("/catalog", printerController.catalog);
 router.get("/", printerController.findAll);
 router.get("/:id", printerController.findById);
 router.post("/", authorize(Role.ADMIN, Role.WORKER), validate(createPrinterSchema), printerController.create);

@@ -6,6 +6,7 @@ import {
   KanbanFilters,
 } from "../types";
 import { NotFoundError, BadRequestError } from "../utils/errors";
+import type { IntakeSchema } from "../validators/repairOrder";
 
 // Keep in sync with STATUS_TRANSITIONS in frontend/src/types/index.ts.
 // An order can be cancelled at any point before the printer is handed back.
@@ -50,11 +51,19 @@ export const repairOrderService = {
     if (!printer) {
       throw new NotFoundError("Printer not found");
     }
+    if (printer.customerId !== input.customerId) {
+      throw new BadRequestError("This printer belongs to another customer");
+    }
 
     return repairOrderRepository.create({
       ...input,
       createdBy: userId,
     });
+  },
+
+  /** Counter intake: new or existing customer and printer, plus the order, saved together */
+  async intake(input: IntakeSchema, userId: number) {
+    return repairOrderRepository.intake(input, userId);
   },
 
   async update(id: number, input: UpdateRepairOrderInput) {
