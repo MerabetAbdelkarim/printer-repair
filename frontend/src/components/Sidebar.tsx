@@ -4,6 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
 import { FiSun, FiMoon, FiHome, FiSettings, FiLogOut, FiGlobe, FiBookOpen, FiTool, FiPrinter, FiFileText, FiMenu } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import { InstallAppButton } from "../pwa/InstallAppButton";
 
 export const SIDEBAR_WIDTH = "260px";
 
@@ -93,6 +94,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             </Text>
           </Box>
         </Flex>
+        <InstallAppButton />
         <Button
           variant="ghost"
           colorScheme="red"

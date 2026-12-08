@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { getTheme } from "./theme";
 import { AuthProvider } from "./context/AuthContext";
 import { router } from "./routes";
+import { PwaUpdatePrompt } from "./pwa/PwaUpdatePrompt";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,6 +27,7 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <RouterProvider router={router} />
+          <PwaUpdatePrompt />
         </AuthProvider>
       </QueryClientProvider>
     </ChakraProvider>
