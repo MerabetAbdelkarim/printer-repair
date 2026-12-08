@@ -1,5 +1,6 @@
 import axios from "axios";
 import { getToken, removeToken } from "../utils";
+import { reportApiFailure } from "../connection/connectionStatus";
 
 const api = axios.create({
   baseURL: "/api",
@@ -19,6 +20,11 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // No answer at all, or the proxy could not reach the API: let the connection banner find out why
+    const status = error.response?.status;
+    if (!error.response || status === 502 || status === 503 || status === 504) {
+      reportApiFailure();
+    }
     // A wrong password is an ordinary 401: let the login page show it instead of reloading
     const isLoginRequest = error.config?.url?.includes("/auth/login");
     if (error.response?.status === 401 && !isLoginRequest) {

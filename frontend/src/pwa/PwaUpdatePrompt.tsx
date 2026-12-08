@@ -2,6 +2,8 @@ import { Box, Button, HStack, Text, useColorModeValue } from "@chakra-ui/react";
 import { FiRefreshCw } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { useRegisterSW } from "virtual:pwa-register/react";
+import { useConnectionStatus } from "../connection/connectionStatus";
+import { CONNECTION_BANNER_HEIGHT } from "../connection/ConnectionBanner";
 
 // Installed apps stay open for days: check for a new deployment every hour, not only on reload
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
@@ -14,6 +16,8 @@ export function PwaUpdatePrompt() {
   const { t } = useTranslation();
   const bg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.600");
+  // Sit above the connection banner when it is visible
+  const bannerVisible = useConnectionStatus().status !== "online";
 
   const {
     needRefresh: [needRefresh, setNeedRefresh],
@@ -34,7 +38,7 @@ export function PwaUpdatePrompt() {
       role="status"
       position="fixed"
       zIndex="toast"
-      bottom="calc(16px + env(safe-area-inset-bottom, 0px))"
+      bottom={`calc(16px + ${bannerVisible ? CONNECTION_BANNER_HEIGHT : "0px"} + env(safe-area-inset-bottom, 0px))`}
       insetInlineEnd={4}
       insetInlineStart={{ base: 4, sm: "auto" }}
       maxW={{ sm: "sm" }}

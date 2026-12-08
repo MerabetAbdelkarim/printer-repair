@@ -6,6 +6,7 @@ import { getTheme } from "./theme";
 import { AuthProvider } from "./context/AuthContext";
 import { router } from "./routes";
 import { PwaUpdatePrompt } from "./pwa/PwaUpdatePrompt";
+import { ConnectionBanner } from "./connection/ConnectionBanner";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,6 +29,7 @@ export function App() {
         <AuthProvider>
           <RouterProvider router={router} />
           <PwaUpdatePrompt />
+          <ConnectionBanner />
         </AuthProvider>
       </QueryClientProvider>
     </ChakraProvider>
