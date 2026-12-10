@@ -1,19 +1,30 @@
-import { Box, Flex, Text, VStack, Button, useColorMode, IconButton } from "@chakra-ui/react";
+import { Box, Flex, Text, VStack, Button, useColorMode, IconButton, Tooltip, useDisclosure } from "@chakra-ui/react";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
-import { FiSun, FiMoon, FiHome, FiSettings, FiLogOut, FiGlobe, FiBookOpen, FiTool, FiPrinter, FiFileText, FiMenu } from "react-icons/fi";
+import { FiHome, FiSettings, FiLogOut, FiBookOpen, FiTool, FiPrinter, FiFileText } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { InstallAppButton } from "../pwa/InstallAppButton";
+import { PreferenceBar } from "./PreferenceToggles";
+import { ConfirmDialog } from "./ui";
 
 export const SIDEBAR_WIDTH = "260px";
 
-// Navigation, user box and language switch; shared by the fixed desktop sidebar and the mobile drawer
-export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { t, i18n } = useTranslation();
+// Navigation, user box and language switch; shared by the fixed desktop sidebar and the phone "More" sheet.
+// The sheet passes hidePaths so it doesn't repeat what the bottom bar already shows.
+// variant "sheet" (phone): labeled language/theme rows and a full-width logout button.
+export function SidebarContent({ onNavigate, hidePaths = [], variant = "sidebar" }: {
+  onNavigate?: () => void;
+  hidePaths?: string[];
+  variant?: "sidebar" | "sheet";
+}) {
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
+  const logoutConfirm = useDisclosure();
   const location = useLocation();
-  const { colorMode, toggleColorMode } = useColorMode();
+  const { colorMode } = useColorMode();
+  const isSheet = variant === "sheet";
+  const divider = colorMode === "dark" ? "gray.700" : "gray.200";
 
   const isActive = (path: string) => location.pathname.startsWith(path);
 
@@ -26,30 +37,17 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     { label: t("nav.settings"), path: "/settings", icon: FiSettings, show: true },
   ];
 
-  const toggleLanguage = () => {
-    const newLang = i18n.language === "ar" ? "en" : "ar";
-    i18n.changeLanguage(newLang);
-  };
-
   return (
     <Flex direction="column" h="full" p={4}>
-      <Flex align="center" justify="space-between" mb={8} px={2}>
+      <Flex align="center" justify="space-between" mb={{ base: 4, lg: 8 }} px={2}>
         <Text fontSize="xl" fontWeight="bold" color="brand.500">
           {t("login.title")}
         </Text>
-        <IconButton
-          aria-label={t("nav.themeToggle")}
-          variant="ghost"
-          size="sm"
-          onClick={toggleColorMode}
-        >
-          {colorMode === "dark" ? <FiSun /> : <FiMoon />}
-        </IconButton>
       </Flex>
 
       <VStack spacing={1} align="stretch" flex={1}>
         {navItems
-          .filter((item) => item.show)
+          .filter((item) => item.show && !hidePaths.includes(item.path))
           .map((item) => (
             <Button
               key={item.path}
@@ -68,11 +66,20 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           ))}
       </VStack>
 
-      <Box borderTop="1px" borderColor={colorMode === "dark" ? "gray.700" : "gray.200"} pt={4}>
-        <Flex align="center" px={2} mb={3}>
+      <Box borderTop="1px" borderColor={divider} pt={4}>
+        <InstallAppButton />
+        {isSheet ? (
+          // Phone sheet: preferences row, then the user, then logout last so it isn't hit by accident
+          <>
+            <Box pb={3}>
+              <PreferenceBar inDialog />
+            </Box>
+            <Box borderTop="1px" borderColor={divider} pt={3}>
+              <Flex align="center" px={2} gap={3}>
           <Box
             w={8}
             h={8}
+            flexShrink={0}
             borderRadius="full"
             bg="brand.500"
             display="flex"
@@ -81,49 +88,92 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             color="white"
             fontWeight="bold"
             fontSize="sm"
-            marginEnd={3}
           >
             {user?.fullName.charAt(0).toUpperCase()}
           </Box>
-          <Box>
-            <Text fontSize="sm" fontWeight="medium">
+          <Box flex={1} minW={0}>
+            <Text fontSize="sm" fontWeight="medium" noOfLines={1}>
               {user?.fullName}
             </Text>
             <Text fontSize="xs" color="gray.500">
               {user?.role === Role.ADMIN ? t("role.admin") : t("role.worker")}
             </Text>
           </Box>
+          {!isSheet && (
+            <Tooltip label={t("nav.logout")}>
+              <IconButton aria-label={t("nav.logout")} icon={<FiLogOut />} variant="ghost" colorScheme="red" onClick={logoutConfirm.onOpen} />
+            </Tooltip>
+          )}
         </Flex>
-        <InstallAppButton />
-        <Button
-          variant="ghost"
-          colorScheme="red"
-          leftIcon={<FiLogOut />}
-          onClick={logout}
-          w="full"
-          justifyContent="flex-start"
-          size="md"
-          mb={2}
-        >
-          {t("nav.logout")}
-        </Button>
-        <Button
-          variant="outline"
-          colorScheme="brand"
-          leftIcon={<FiGlobe />}
-          onClick={toggleLanguage}
-          w="full"
-          justifyContent="flex-start"
-          size="md"
-        >
-          {t("nav.language")}
-        </Button>
+              <Button
+                variant="ghost"
+                colorScheme="red"
+                leftIcon={<FiLogOut />}
+                onClick={logoutConfirm.onOpen}
+                w="full"
+                justifyContent="flex-start"
+                size="md"
+                mt={2}
+              >
+                {t("nav.logout")}
+              </Button>
+            </Box>
+          </>
+        ) : (
+          // Desktop: preferences row, then the user with a logout icon
+          <>
+            <Box pb={3}>
+              <PreferenceBar />
+            </Box>
+            <Box borderTop="1px" borderColor={divider} pt={3}>
+        <Flex align="center" px={2} gap={3}>
+          <Box
+            w={8}
+            h={8}
+            flexShrink={0}
+            borderRadius="full"
+            bg="brand.500"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            color="white"
+            fontWeight="bold"
+            fontSize="sm"
+          >
+            {user?.fullName.charAt(0).toUpperCase()}
+          </Box>
+          <Box flex={1} minW={0}>
+            <Text fontSize="sm" fontWeight="medium" noOfLines={1}>
+              {user?.fullName}
+            </Text>
+            <Text fontSize="xs" color="gray.500">
+              {user?.role === Role.ADMIN ? t("role.admin") : t("role.worker")}
+            </Text>
+          </Box>
+          {!isSheet && (
+            <Tooltip label={t("nav.logout")}>
+              <IconButton aria-label={t("nav.logout")} icon={<FiLogOut />} variant="ghost" colorScheme="red" onClick={logoutConfirm.onOpen} />
+            </Tooltip>
+          )}
+        </Flex>
+            </Box>
+          </>
+        )}
       </Box>
+
+      <ConfirmDialog
+        isOpen={logoutConfirm.isOpen}
+        onClose={logoutConfirm.onClose}
+        onConfirm={() => { logoutConfirm.onClose(); logout(); }}
+        title={t("logoutConfirm.title")}
+        body={t("logoutConfirm.body")}
+        confirmLabel={t("nav.logout")}
+      />
     </Flex>
   );
 }
 
-// Fixed sidebar on large screens only; smaller screens use MobileTopBar + drawer (see MainLayout)
+// Fixed sidebar on large screens only; smaller screens use MobileTopBar + BottomNav, whose "More" opens this content in a sheet (see MainLayout)
 export function Sidebar() {
   const { colorMode } = useColorMode();
   return (
@@ -144,7 +194,7 @@ export function Sidebar() {
   );
 }
 
-export function MobileTopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
+export function MobileTopBar() {
   const { t } = useTranslation();
   const { colorMode } = useColorMode();
   return (
@@ -153,7 +203,7 @@ export function MobileTopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       align="center"
       gap={2}
       px={4}
-      py={2}
+      h="52px"
       position="sticky"
       top="env(safe-area-inset-top, 0px)"
       zIndex="sticky"
@@ -161,7 +211,6 @@ export function MobileTopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       borderBottom="1px"
       borderColor={colorMode === "dark" ? "gray.700" : "gray.200"}
     >
-      <IconButton aria-label={t("nav.openMenu")} icon={<FiMenu />} variant="ghost" onClick={onOpenMenu} />
       <Text fontSize="lg" fontWeight="bold" color="brand.500">
         {t("login.title")}
       </Text>

@@ -13,18 +13,19 @@ export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   const mutedFg = colorMode === "dark" ? "gray.400" : "gray.500";
 
   return (
-    <HStack justify="space-between" mb={6} align="flex-start">
-      <Box>
-        <Text fontSize="2xl" fontWeight="bold" lineHeight="short">
+    <HStack justify="space-between" mb={{ base: 4, md: 6 }} align={{ base: "center", md: "flex-start" }} spacing={3}>
+      <Box minW={0}>
+        <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="bold" lineHeight="short" noOfLines={{ base: 1, md: undefined }}>
           {title}
         </Text>
+        {/* The subtitle only explains the page; on phones the space goes to the content */}
         {subtitle && (
-          <Text fontSize="sm" color={mutedFg} mt={1}>
+          <Text fontSize="sm" color={mutedFg} mt={1} display={{ base: "none", md: "block" }}>
             {subtitle}
           </Text>
         )}
       </Box>
-      {actions && <HStack spacing={3}>{actions}</HStack>}
+      {actions && <HStack spacing={{ base: 2, md: 3 }} flexShrink={0}>{actions}</HStack>}
     </HStack>
   );
 }

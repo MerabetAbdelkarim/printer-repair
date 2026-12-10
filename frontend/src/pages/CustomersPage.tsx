@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
 import {
-  Box, Button, Text, HStack, IconButton, InputGroup, InputLeftElement, Input, Tooltip, Select, Spinner,
+  Box, Button, Text, HStack, InputGroup, InputLeftElement, Input, Select, Spinner, Link,
 } from "@chakra-ui/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -13,7 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
 import { PageHeader, LoadingState, ErrorState, ConfirmDialog, HistoryCounts } from "../components/ui";
-import { DataTable, Column } from "../components/table";
+import { DataTable, Column, RowActions } from "../components/table";
 import { apiErrorMessage } from "../utils/apiError";
 
 
@@ -143,53 +143,43 @@ export function CustomersPage() {
         key: "phone",
         label: t("customers.table.phone"),
         sortable: false,
-        render: (c) => <Text>{c.phone}</Text>,
+        render: (c) => (
+          <Link href={`tel:${c.phone.replace(/\s/g, "")}`} dir="ltr" color="brand.500" whiteSpace="nowrap" display="inline-block" py={2} onClick={(e) => e.stopPropagation()}>
+            {c.phone}
+          </Link>
+        ),
       },
       {
         key: "city",
         label: t("customers.table.city"),
         sortable: false,
+        hideOnMobile: true,
         render: (c) => <Text>{c.city || "-"}</Text>,
       },
       {
         key: "createdAt",
         label: t("customers.table.createdAt"),
         sortable: true,
+        hideOnMobile: true,
         render: (c) => <Text>{new Date(c.createdAt).toLocaleDateString()}</Text>,
       },
       {
         key: "actions",
         label: t("customers.table.actions"),
         sortable: false,
-        width: "140px",
+        width: { base: "48px", md: "140px" },
         render: (c) => (
-          <HStack spacing={1}>
-            <Tooltip label={t("customers.view")}>
-              <IconButton
-                aria-label={t("customers.viewAria")}
-                icon={<FiEye />} size="sm" variant="ghost" colorScheme="blue"
-                onClick={(e) => { e.stopPropagation(); handleView(c); }}
-              />
-            </Tooltip>
-            {isAdmin && (
-              <>
-                <Tooltip label={t("customers.edit")}>
-                  <IconButton
-                    aria-label={t("customers.editAria")}
-                    icon={<FiEdit2 />} size="sm" variant="ghost"
-                    onClick={(e) => { e.stopPropagation(); handleEdit(c); }}
-                  />
-                </Tooltip>
-                <Tooltip label={t("customers.delete")}>
-                  <IconButton
-                    aria-label={t("customers.deleteAria")}
-                    icon={<FiTrash2 />} size="sm" variant="ghost" colorScheme="red"
-                    onClick={(e) => { e.stopPropagation(); setDeleteTarget(c); }}
-                  />
-                </Tooltip>
-              </>
-            )}
-          </HStack>
+          <RowActions
+            actions={[
+              { label: t("customers.view"), icon: <FiEye />, colorScheme: "blue", onClick: () => handleView(c) },
+              ...(isAdmin
+                ? [
+                    { label: t("customers.edit"), icon: <FiEdit2 />, onClick: () => handleEdit(c) },
+                    { label: t("customers.delete"), icon: <FiTrash2 />, colorScheme: "red", onClick: () => setDeleteTarget(c) },
+                  ]
+                : []),
+            ]}
+          />
         ),
       },
     ],
@@ -270,8 +260,8 @@ export function CustomersPage() {
         )}
       />
 
-      <HStack mb={4} spacing={4}>
-        <InputGroup maxW="320px">
+      <HStack mb={4} spacing={{ base: 2, md: 4 }} flexWrap="wrap">
+        <InputGroup maxW={{ base: "full", md: "320px" }}>
           <InputLeftElement><FiSearch /></InputLeftElement>
           <Input
             placeholder={t("customers.searchPlaceholder")}

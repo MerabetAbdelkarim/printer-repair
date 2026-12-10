@@ -18,7 +18,7 @@ export function useKanban(filters: {
   dateTo?: string;
   sortBy?: string;
   sortOrder?: string;
-}) {
+}, enabled = true) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const { t } = useTranslation();
@@ -59,6 +59,7 @@ export function useKanban(filters: {
       sortOrder: filters.sortOrder,
     }),
     placeholderData: keepPreviousData,
+    enabled,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
   });

@@ -68,7 +68,7 @@ export function Pagination({
           </Text>
         )}
         {onLimitChange && (
-          <HStack spacing={1}>
+          <HStack spacing={1} display={{ base: "none", md: "flex" }}>
             <Text fontSize="xs" color={mutedFg}>
               {t("pagination.rows")}
             </Text>
@@ -92,6 +92,7 @@ export function Pagination({
       <HStack spacing={1}>
         <IconButton
           aria-label={t("pagination.first")}
+          display={{ base: "none", md: "inline-flex" }}
           icon={<FiChevronsLeft style={rtlIconStyle} />}
           size="sm"
           variant="ghost"
@@ -101,6 +102,8 @@ export function Pagination({
         />
         <IconButton
           aria-label={t("pagination.previous")}
+          minW={{ base: "44px", md: 8 }}
+          h={{ base: "44px", md: 8 }}
           icon={<FiChevronLeft style={rtlIconStyle} />}
           size="sm"
           variant="ghost"
@@ -109,9 +112,14 @@ export function Pagination({
           tabIndex={0}
         />
 
+        {/* Phones: just "page / pages" between the arrows instead of a row of numbers */}
+        <Text display={{ base: "block", md: "none" }} fontSize="sm" px={2} whiteSpace="nowrap">
+          {page} / {totalPages}
+        </Text>
+
         {getPageNumbers().map((p, idx) =>
           p === "..." ? (
-            <Text key={`ellipsis-${idx}`} fontSize="sm" color={mutedFg} px={1}>
+            <Text key={`ellipsis-${idx}`} fontSize="sm" color={mutedFg} px={1} display={{ base: "none", md: "block" }}>
               ...
             </Text>
           ) : (
@@ -124,6 +132,7 @@ export function Pagination({
               onClick={() => onChange(p as number)}
               tabIndex={0}
               isDisabled={p === page}
+              display={{ base: "none", md: "inline-flex" }}
             >
               {p}
             </Button>
@@ -132,6 +141,8 @@ export function Pagination({
 
         <IconButton
           aria-label={t("pagination.next")}
+          minW={{ base: "44px", md: 8 }}
+          h={{ base: "44px", md: 8 }}
           icon={<FiChevronRight style={rtlIconStyle} />}
           size="sm"
           variant="ghost"
@@ -141,6 +152,7 @@ export function Pagination({
         />
         <IconButton
           aria-label={t("pagination.last")}
+          display={{ base: "none", md: "inline-flex" }}
           icon={<FiChevronsRight style={rtlIconStyle} />}
           size="sm"
           variant="ghost"

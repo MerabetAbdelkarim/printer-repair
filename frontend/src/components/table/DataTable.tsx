@@ -12,6 +12,7 @@ import {
   Skeleton,
   useColorMode,
   Flex,
+  type TableColumnHeaderProps,
 } from "@chakra-ui/react";
 import { FiChevronUp, FiChevronDown } from "react-icons/fi";
 import { Pagination, type PaginationProps } from "../ui/Pagination";
@@ -22,8 +23,12 @@ export interface Column<T> {
   label: string;
   sortable?: boolean;
   render: (item: T) => React.ReactNode;
-  width?: string;
+  width?: TableColumnHeaderProps["w"];
+  /** Leave this column out on phones (< 768px) so the rest fits without sideways scrolling */
+  hideOnMobile?: boolean;
 }
+
+const mobileHidden = { base: "none", md: "table-cell" };
 
 interface DataTableProps<T> {
   columns: Column<T>[];
@@ -40,13 +45,13 @@ interface DataTableProps<T> {
   pagination?: PaginationProps;
 }
 
-function TableSkeleton({ columns, rowCount }: { columns: number; rowCount: number }) {
+function TableSkeleton<T>({ columns, rowCount }: { columns: Column<T>[]; rowCount: number }) {
   return (
     <Tbody>
       {Array.from({ length: rowCount }, (_, i) => (
         <Tr key={i}>
-          {Array.from({ length: columns }, (_, j) => (
-            <Td key={j}>
+          {columns.map((col) => (
+            <Td key={col.key} display={col.hideOnMobile ? mobileHidden : undefined}>
               <Skeleton height="20px" borderRadius="md" />
             </Td>
           ))}
@@ -114,7 +119,7 @@ export function DataTable<T>({
       borderColor={borderColor}
       overflow="hidden"
     >
-      <Box overflowX="auto" flex="1" maxH="500px">
+      <Box overflowX="auto" flex="1" maxH={{ base: "none", md: "500px" }}>
         <Box maxH="inherit" overflowY="auto">
           <Table variant="simple" size="sm">
             <Thead
@@ -136,8 +141,9 @@ export function DataTable<T>({
                     color={mutedFg}
                     py={3}
                     w={col.width}
+                    display={col.hideOnMobile ? mobileHidden : undefined}
                   >
-                    <HStack spacing={1}>
+                    <HStack spacing={1} whiteSpace="nowrap">
                       <Text>{col.label}</Text>
                       {renderSortIcon(col.key)}
                     </HStack>
@@ -146,7 +152,7 @@ export function DataTable<T>({
               </Tr>
             </Thead>
             {isLoading ? (
-              <TableSkeleton columns={colCount} rowCount={skeletonRows} />
+              <TableSkeleton columns={columns} rowCount={skeletonRows} />
             ) : data.length === 0 ? (
               <EmptyRow columns={colCount} message={emptyMessage ?? t("table.noData")} />
             ) : (
@@ -159,7 +165,13 @@ export function DataTable<T>({
                     borderColor={borderColor}
                   >
                     {columns.map((col) => (
-                      <Td key={col.key} borderColor={borderColor} py={2.5}>
+                      <Td
+                        key={col.key}
+                        borderColor={borderColor}
+                        py={{ base: 3, md: 2.5 }}
+                        px={{ base: 3, md: 4 }}
+                        display={col.hideOnMobile ? mobileHidden : undefined}
+                      >
                         {col.render(item)}
                       </Td>
                     ))}

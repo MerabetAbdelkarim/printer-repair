@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import {
-  Box, Text, VStack, HStack, SimpleGrid, Button, Divider, Link, Badge
+  Box, Text, VStack, HStack, SimpleGrid, Divider, Link, IconButton, Tooltip,
 } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
-import { useParams, useLocation, Link as RouterLink } from "react-router-dom";
+import { useParams, Link as RouterLink } from "react-router-dom";
 import { repairOrderService } from "../services";
-import { RepairOrder, STATUS_COLORS } from "../types";
+import { RepairOrder } from "../types";
+import { StatusMenu } from "../components/StatusMenu";
+import { PhoneActions } from "../components/PhoneActions";
 import { useTranslation } from "react-i18next";
 import { FiPrinter } from "react-icons/fi";
 import { LoadingState, ErrorState, Section, InfoRow, BackButton } from "../components/ui";
@@ -13,7 +15,6 @@ import { LoadingState, ErrorState, Section, InfoRow, BackButton } from "../compo
 export function RepairOrderDetailsPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
-  const location = useLocation();
   const receiptRef = useRef<HTMLDivElement>(null);
 
   const { data: order, isLoading, isError, error } = useQuery<RepairOrder>({
@@ -21,12 +22,6 @@ export function RepairOrderDetailsPage() {
     queryFn: () => repairOrderService.findById(Number(id)),
     enabled: !!id,
   });
-
-  useEffect(() => {
-    if (order && (location.state as any)?.printReceipt) {
-      setTimeout(() => handlePrint(), 500);
-    }
-  }, [order, location.state]);
 
   const handlePrint = () => {
     const printWindow = window.open("", "_blank");
@@ -83,9 +78,10 @@ export function RepairOrderDetailsPage() {
     <Box>
       <HStack justify="space-between" mb={6}>
         <BackButton to="/repair-orders" label={t("repairOrders.backToList")} />
-        <Button leftIcon={<FiPrinter />} colorScheme="brand" variant="outline" onClick={handlePrint}>
-          {t("repairOrders.printReceipt")}
-        </Button>
+        {/* The shop doesn't print receipts for now, so this stays a small secondary action */}
+        <Tooltip label={t("repairOrders.printReceipt")}>
+          <IconButton aria-label={t("repairOrders.printReceipt")} icon={<FiPrinter />} variant="ghost" onClick={handlePrint} />
+        </Tooltip>
       </HStack>
 
       <Box display="none">
@@ -140,7 +136,7 @@ export function RepairOrderDetailsPage() {
         <Section title={t("repairOrders.orderInfo")}>
           <SimpleGrid columns={2} spacing={4}>
             <InfoRow label={t("repairOrders.table.orderNumber")} value={<Text fontFamily="mono">{order.orderNumber}</Text>} />
-            <InfoRow label={t("repairOrders.table.status")} value={<Badge colorScheme={(STATUS_COLORS[order.status] || "gray").split(".")[0] as any}>{t(`repairOrders.status.${order.status}`)}</Badge>} />
+            <InfoRow label={t("repairOrders.table.status")} value={<StatusMenu order={order} />} />
             <InfoRow label={t("repairOrders.table.receivedDate")} value={new Date(order.receivedAt).toLocaleDateString()} />
             <InfoRow label={t("repairOrders.table.createdBy")} value={order.createdByUser.fullName} />
             <InfoRow label={t("intake.cartridgeLabel")} value={order.cartridgeReceived ? t("intake.cartridgeYes") : t("intake.cartridgeNo")} />
@@ -150,7 +146,9 @@ export function RepairOrderDetailsPage() {
         <Section title={t("repairOrders.customerInfo")}>
           <SimpleGrid columns={2} spacing={4}>
             <InfoRow label={t("customers.table.fullName")} value={order.customer.fullName} />
-            <InfoRow label={t("customers.table.phone")} value={order.customer.phone} />
+            <Box gridColumn={{ base: "span 2", md: "auto" }}>
+              <InfoRow label={t("customers.table.phone")} value={<PhoneActions phone={order.customer.phone} />} />
+            </Box>
           </SimpleGrid>
         </Section>
 

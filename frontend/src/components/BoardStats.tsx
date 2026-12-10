@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   Box,
-  SimpleGrid,
   useColorMode,
   Stat,
   StatLabel,
@@ -36,7 +35,17 @@ export function BoardStats() {
   ];
 
   return (
-    <SimpleGrid columns={{ base: 3, md: 7 }} spacing={3}>
+    // Phones: one row that scrolls sideways instead of three rows filling the first screen
+    <Box
+      display="grid"
+      gridAutoFlow={{ base: "column", md: "row" }}
+      gridAutoColumns={{ base: "28%", md: "auto" }}
+      gridTemplateColumns={{ md: "repeat(7, 1fr)" }}
+      gap={{ base: 2, md: 3 }}
+      overflowX={{ base: "auto", md: "visible" }}
+      pb={{ base: 1, md: 0 }}
+      sx={{ scrollbarWidth: "none" }}
+    >
       {statItems.map((item) => (
         <Box
           key={item.label}
@@ -44,22 +53,22 @@ export function BoardStats() {
           borderRadius="lg"
           borderWidth="1px"
           borderColor={borderColor}
-          p={3}
+          p={{ base: 2, md: 3 }}
         >
           <Stat>
-            <StatLabel fontSize="xs" color="gray.500">
+            <StatLabel fontSize="xs" color="gray.500" noOfLines={1}>
               {item.label}
             </StatLabel>
             {isPending ? (
               <Skeleton height="24px" width="40px" />
             ) : (
-              <StatNumber fontSize="xl" fontWeight="bold" color={item.color}>
+              <StatNumber fontSize={{ base: "lg", md: "xl" }} fontWeight="bold" color={item.color}>
                 {item.value}
               </StatNumber>
             )}
           </Stat>
         </Box>
       ))}
-    </SimpleGrid>
+    </Box>
   );
 }

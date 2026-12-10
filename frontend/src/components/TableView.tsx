@@ -6,7 +6,6 @@ import {
   Tr,
   Th,
   Td,
-  Badge,
   Box,
   Text,
   HStack,
@@ -21,7 +20,8 @@ import {
   FiChevronsUp,
   FiChevronRight,
 } from "react-icons/fi";
-import { RepairOrder, STATUS_COLORS } from "../types";
+import { RepairOrder } from "../types";
+import { StatusMenu } from "./StatusMenu";
 import { useTranslation } from "react-i18next";
 import type { SortField } from "../hooks/useRepairOrdersView";
 import { Pagination, type PaginationProps } from "./ui/Pagination";
@@ -40,7 +40,13 @@ interface Column {
   field: SortField | null;
   label: string;
   sortable: boolean;
+  /** Left out on phones: the row keeps order number, customer + printer, and status */
+  hideOnMobile?: boolean;
 }
+
+const mobileHidden = { base: "none", md: "table-cell" };
+
+const shortOrderNumber = (n: string) => n.replace(/^[A-Z]+-\d{4}-0*/, "") || n;
 
 export function TableView({
   orders,
@@ -64,14 +70,14 @@ export function TableView({
     () => [
       { field: "orderNumber", label: t("repairOrders.table.orderNumber"), sortable: true },
       { field: null, label: t("repairOrders.table.customer"), sortable: false },
-      { field: null, label: t("repairOrders.table.phone"), sortable: false },
-      { field: null, label: t("repairOrders.table.brand"), sortable: false },
-      { field: null, label: t("repairOrders.table.model"), sortable: false },
-      { field: null, label: t("repairOrders.table.serialNumber"), sortable: false },
+      { field: null, label: t("repairOrders.table.phone"), sortable: false, hideOnMobile: true },
+      { field: null, label: t("repairOrders.table.brand"), sortable: false, hideOnMobile: true },
+      { field: null, label: t("repairOrders.table.model"), sortable: false, hideOnMobile: true },
+      { field: null, label: t("repairOrders.table.serialNumber"), sortable: false, hideOnMobile: true },
       { field: null, label: t("repairOrders.table.status"), sortable: false },
-      { field: null, label: t("repairOrders.table.technician"), sortable: false },
-      { field: "receivedAt", label: t("repairOrders.table.receivedDate"), sortable: true },
-      { field: null, label: t("repairOrders.table.actions"), sortable: false },
+      { field: null, label: t("repairOrders.table.technician"), sortable: false, hideOnMobile: true },
+      { field: "receivedAt", label: t("repairOrders.table.receivedDate"), sortable: true, hideOnMobile: true },
+      { field: null, label: t("repairOrders.table.actions"), sortable: false, hideOnMobile: true },
     ],
     [t]
   );
@@ -108,8 +114,10 @@ export function TableView({
                     textTransform="none"
                     color={mutedFg}
                     py={3}
+                    px={{ base: 3, md: 4 }}
+                    display={col.hideOnMobile ? mobileHidden : undefined}
                   >
-                    <HStack spacing={1}>
+                    <HStack spacing={1} whiteSpace="nowrap">
                       <Text>{col.label}</Text>
                       {col.sortable && col.field === sortBy && (
                         sortOrder === "asc" ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />
@@ -140,51 +148,50 @@ export function TableView({
                     onClick={() => onOrderClick(order)}
                     borderColor={borderColor}
                   >
-                    <Td borderColor={borderColor} py={2.5}>
-                      <Text fontFamily="mono" fontWeight="medium" fontSize="sm">
-                        {order.orderNumber}
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }}>
+                      <Text fontFamily="mono" fontWeight="medium" fontSize="sm" whiteSpace="nowrap" title={order.orderNumber}>
+                        {/* Phones: just the order's sequence (PR-2026-000581 → #581) so the customer column gets the room */}
+                        <Box as="span" display={{ base: "none", md: "inline" }}>{order.orderNumber}</Box>
+                        <Box as="span" display={{ base: "inline", md: "none" }}>#{shortOrderNumber(order.orderNumber)}</Box>
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }}>
                       <Text fontSize="sm">{order.customer.fullName}</Text>
+                      {/* Phones hide the printer columns, so the printer sits under the customer */}
+                      <Text fontSize="xs" color={mutedFg} display={{ base: "block", md: "none" }}>
+                        {[order.printer?.brand, order.printer?.model].filter(Boolean).join(" ") || "-"}
+                      </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
                       <Text fontSize="sm" color={mutedFg}>
                         {order.customer.phone}
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
                       <Text fontSize="sm">{order.printer?.brand || "-"}</Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
                       <Text fontSize="sm">{order.printer?.model || "-"}</Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
                       <Text fontSize="sm" color={mutedFg}>
                         {order.printer?.serialNumber || "-"}
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
-                      <Badge
-                        colorScheme={
-                          (STATUS_COLORS[order.status] || "gray").split(".")[0] as any
-                        }
-                        fontSize="xs"
-                      >
-                        {t(`repairOrders.status.${order.status}`)}
-                      </Badge>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }}>
+                      <StatusMenu order={order} size="sm" />
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
                       <Text fontSize="sm" color={mutedFg}>
                         {order.createdByUser.fullName}
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
                       <Text fontSize="sm" color={mutedFg}>
                         {new Date(order.receivedAt).toLocaleDateString()}
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5}>
+                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
                       <HStack spacing={1}>
                         <Tooltip label={t("repairOrders.view")}>
                           <IconButton

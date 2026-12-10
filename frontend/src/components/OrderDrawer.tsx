@@ -4,37 +4,36 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerBody,
-  DrawerFooter,
-  Button,
   Text,
   VStack,
   HStack,
   Box,
   Divider,
   SimpleGrid,
-  Badge,
   Spinner,
   useColorMode,
   IconButton,
   Link,
 } from "@chakra-ui/react";
 import { Link as RouterLink } from "react-router-dom";
-import { RepairOrder, STATUS_COLORS } from "../types";
+import { RepairOrder } from "../types";
+import { StatusMenu } from "./StatusMenu";
+import { PhoneActions } from "./PhoneActions";
 import { useTranslation } from "react-i18next";
-import { FiX, FiPrinter, FiEdit2, FiTrash2 } from "react-icons/fi";
+import { FiX, FiEdit2, FiTrash2 } from "react-icons/fi";
 
 interface OrderDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   order: RepairOrder | null;
-  onPrintReceipt: (order: RepairOrder) => void;
   isAdmin?: boolean;
+  onStatusChanged?: (status: string) => void;
   onEdit?: (order: RepairOrder) => void;
   onDelete?: (order: RepairOrder) => void;
   isLoading?: boolean;
 }
 
-export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, onEdit, onDelete, isLoading }: OrderDrawerProps) {
+export function OrderDrawer({ isOpen, onClose, order, isAdmin, onEdit, onDelete, isLoading, onStatusChanged }: OrderDrawerProps) {
   const { t } = useTranslation();
   const { colorMode } = useColorMode();
 
@@ -42,8 +41,6 @@ export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, o
   const bgColor = colorMode === "dark" ? "gray.700" : "gray.50";
 
   if (!order) return null;
-
-  const statusColor = STATUS_COLORS[order.status] || "gray.500";
 
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <Box>
@@ -76,13 +73,9 @@ export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, o
               <Text fontSize="lg" fontWeight="bold" fontFamily="mono">
                 {order.orderNumber}
               </Text>
-              <Badge
-                colorScheme={statusColor.split(".")[0] as any}
-                fontSize="xs"
-                mt={1}
-              >
-                  {t(`repairOrders.status.${order.status}`)}
-              </Badge>
+              <Box mt={2}>
+                <StatusMenu order={order} onChanged={onStatusChanged} inDialog />
+              </Box>
             </Box>
             <HStack spacing={2}>
               {isAdmin && (
@@ -90,14 +83,12 @@ export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, o
                   <IconButton
                     aria-label={t("repairOrders.edit")}
                     icon={<FiEdit2 />}
-                    size="sm"
                     variant="ghost"
                     onClick={() => onEdit?.(order)}
                   />
                   <IconButton
                     aria-label={t("repairOrders.delete")}
                     icon={<FiTrash2 />}
-                    size="sm"
                     variant="ghost"
                     colorScheme="red"
                     onClick={() => onDelete?.(order)}
@@ -105,16 +96,8 @@ export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, o
                 </>
               )}
               <IconButton
-                aria-label={t("repairOrders.printReceipt")}
-                icon={<FiPrinter />}
-                size="sm"
-                variant="ghost"
-                onClick={() => onPrintReceipt(order)}
-              />
-              <IconButton
-                aria-label="Close"
+                aria-label={t("common.close")}
                 icon={<FiX />}
-                size="sm"
                 variant="ghost"
                 onClick={onClose}
               />
@@ -132,7 +115,7 @@ export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, o
               <Section title={t("repairOrders.orderInfo")}>
                 <SimpleGrid columns={2} spacing={3}>
                   <Field label={t("repairOrders.table.orderNumber")} value={order.orderNumber} />
-                  <Field label={t("repairOrders.table.status")} value={t(`repairOrders.status.${order.status}`)} />
+                  <Field label={t("intake.cartridgeLabel")} value={order.cartridgeReceived ? t("intake.cartridgeYes") : t("intake.cartridgeNo")} />
                   <Field label={t("repairOrders.table.receivedDate")} value={new Date(order.receivedAt).toLocaleDateString()} />
                   <Field label={t("repairOrders.table.createdBy")} value={order.createdByUser.fullName} />
                 </SimpleGrid>
@@ -141,8 +124,13 @@ export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, o
               <Section title={t("repairOrders.customerInfo")}>
                 <SimpleGrid columns={2} spacing={3}>
                   <Field label={t("customers.table.fullName")} value={order.customer.fullName} />
-                  <Field label={t("customers.table.phone")} value={order.customer.phone} />
                 </SimpleGrid>
+                <Box mt={3}>
+                  <Text fontSize="xs" color={mutedFg} mb={1}>
+                    {t("customers.table.phone")}
+                  </Text>
+                  <PhoneActions phone={order.customer.phone} />
+                </Box>
               </Section>
 
               <Section title={t("repairOrders.printerInfo")}>
@@ -161,7 +149,7 @@ export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, o
                   </SimpleGrid>
                 ) : (
                   <Text fontSize="sm" color={mutedFg}>
-                    No printer information
+                    {t("repairOrders.noPrinterInfo")}
                   </Text>
                 )}
               </Section>
@@ -209,11 +197,6 @@ export function OrderDrawer({ isOpen, onClose, order, onPrintReceipt, isAdmin, o
           )}
         </DrawerBody>
 
-        <DrawerFooter borderTopWidth="1px">
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {t("repairOrders.cancel")}
-          </Button>
-        </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );

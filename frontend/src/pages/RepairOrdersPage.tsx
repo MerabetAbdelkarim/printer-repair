@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import {
-  Box, Button, HStack, InputGroup, InputLeftElement, Input, Select,
+  Box, Button, HStack, IconButton, InputGroup, InputLeftElement, Input, Select, useMediaQuery,
 } from "@chakra-ui/react";
 import type { RepairOrder } from "../types";
 import { FiPlus, FiSearch, FiRefreshCw } from "react-icons/fi";
@@ -30,7 +30,9 @@ export function RepairOrdersPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [view, setView] = useState<ViewType>(getStoredView);
-  const isBoard = view === "board";
+  // Phones always get the table: the board needs drag and drop across columns that don't fit
+  const [isMobile] = useMediaQuery("(max-width: 767px)", { ssr: false });
+  const isBoard = !isMobile && view === "board";
 
   const {
     allOrders, total, totalPages, page, limit, isFetching, isPending, isError,
@@ -61,7 +63,7 @@ export function RepairOrdersPage() {
     deleteMutation: kanbanDeleteMutation,
     updateMutation: kanbanUpdateMutation,
     invalidate: kanbanInvalidate,
-  } = useKanban(kanbanFilters);
+  } = useKanban(kanbanFilters, isBoard);
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -90,10 +92,6 @@ export function RepairOrdersPage() {
       setIsDrawerLoading(false);
     }
   }, []);
-
-  const handlePrintReceipt = useCallback((order: RepairOrder) => {
-    navigate(`/repair-orders/${order.id}`, { state: { printReceipt: true } });
-  }, [navigate]);
 
   const handleEdit = useCallback((order: RepairOrder) => {
     setEditingOrderId(order.id);
@@ -155,19 +153,30 @@ export function RepairOrdersPage() {
   if (!isBoard && isError && !allOrders.length) return <ErrorState message={error instanceof Error ? error.message : t("repairOrders.loadingError")} />;
 
   return (
-    <Box display="flex" flexDirection="column" h="calc(100vh - 64px)" overflow="hidden" minW={0}>
+    <Box
+      display="flex"
+      flexDirection="column"
+      // Desktop: the board/table fills the screen and scrolls inside; phones: the page itself scrolls
+      h={isMobile ? "auto" : "calc(100vh - 64px)"}
+      overflow={isMobile ? "visible" : "hidden"}
+      minW={0}
+    >
       <Box flexShrink={0}>
         <PageHeader
           title={t("repairOrders.title")}
           subtitle={t("repairOrders.subtitle")}
           actions={
             <HStack spacing={2}>
-              <ViewToggle value={view} onChange={handleViewChange} />
-              <Button leftIcon={<FiRefreshCw />} variant="ghost" size="sm" onClick={handleRefresh}>
-                {t("repairOrders.refresh")}
-              </Button>
+              {!isMobile && <ViewToggle value={view} onChange={handleViewChange} />}
+              {isMobile ? (
+                <IconButton aria-label={t("repairOrders.refresh")} icon={<FiRefreshCw />} variant="ghost" onClick={handleRefresh} />
+              ) : (
+                <Button leftIcon={<FiRefreshCw />} variant="ghost" size="sm" onClick={handleRefresh}>
+                  {t("repairOrders.refresh")}
+                </Button>
+              )}
               <Button leftIcon={<FiPlus />} colorScheme="brand" onClick={() => navigate("/repair-orders/create")}>
-                {t("repairOrders.createOrder")}
+                {isMobile ? t("nav.intake") : t("repairOrders.createOrder")}
               </Button>
             </HStack>
           }
@@ -177,25 +186,25 @@ export function RepairOrdersPage() {
           <BoardStats />
         </Box>
 
-        <HStack mb={4} spacing={4} flexWrap="wrap">
-          <InputGroup maxW="300px">
+        <HStack mb={4} spacing={{ base: 2, md: 4 }} flexWrap="wrap">
+          <InputGroup maxW={{ base: "full", md: "300px" }} size={isMobile ? "md" : "sm"}>
             <InputLeftElement><FiSearch /></InputLeftElement>
-            <Input placeholder={t("repairOrders.searchPlaceholder")} value={searchInput} onChange={handleSearchChange} size="sm" />
+            <Input placeholder={t("repairOrders.searchPlaceholder")} value={searchInput} onChange={handleSearchChange} />
           </InputGroup>
 
-          <Select value={statusFilter} onChange={handleStatusFilterChange} w="auto" size="sm" placeholder={t("repairOrders.allStatuses")}>
+          <Select value={statusFilter} onChange={handleStatusFilterChange} w="auto" flex={{ base: 1, md: "none" }} size={isMobile ? "md" : "sm"} placeholder={t("repairOrders.allStatuses")}>
             {statusOptions.map((s) => (
               <option key={s} value={s}>{t(statusLabelKey(s))}</option>
             ))}
           </Select>
 
-          <Select value={sortBy} onChange={(e) => handleSortByChange(e.target.value as any)} w="auto" size="sm">
+          <Select value={sortBy} onChange={(e) => handleSortByChange(e.target.value as any)} w="auto" size={isMobile ? "md" : "sm"} display={{ base: "none", md: "block" }}>
             <option value="receivedAt">{t("repairOrders.sortByDate")}</option>
             <option value="orderNumber">{t("repairOrders.sortByOrder")}</option>
             <option value="customerName">{t("repairOrders.sortByCustomer")}</option>
           </Select>
 
-          <Button size="sm" variant="outline" onClick={toggleSortOrder}>
+          <Button size={isMobile ? "md" : "sm"} variant="outline" onClick={toggleSortOrder} aria-label={t("repairOrders.sortByDate")}>
             {sortOrder === "asc" ? "↑ A-Z" : "↓ Z-A"}
           </Button>
         </HStack>
@@ -211,7 +220,6 @@ export function RepairOrdersPage() {
               onLoadMore={loadMore}
               loadingMoreForStatus={loadingMoreForStatus}
               onOrderClick={handleOrderClick}
-              onPrintReceipt={handlePrintReceipt}
               onStatusChange={handleKanbanStatusChange}
             />
           </Box>
@@ -240,7 +248,7 @@ export function RepairOrdersPage() {
           setDrawerOrder(null);
         }}
         order={drawerOrder}
-        onPrintReceipt={handlePrintReceipt}
+        onStatusChanged={(status) => setDrawerOrder((o) => (o ? { ...o, status } : o))}
         isAdmin={isAdmin}
         onEdit={handleEdit}
         onDelete={handleDelete}

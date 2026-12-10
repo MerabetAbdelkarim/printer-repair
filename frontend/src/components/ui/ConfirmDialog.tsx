@@ -43,9 +43,10 @@ export function ConfirmDialog({
       isOpen={isOpen}
       leastDestructiveRef={cancelRef}
       onClose={onClose}
+      isCentered
     >
       <AlertDialogOverlay>
-        <AlertDialogContent>
+        <AlertDialogContent mx={4}>
           <AlertDialogHeader>{title}</AlertDialogHeader>
           <AlertDialogBody>{body}</AlertDialogBody>
           <AlertDialogFooter>
@@ -55,7 +56,7 @@ export function ConfirmDialog({
             {showConfirm && (
               <Button
                 colorScheme={colorScheme}
-                ml={3}
+                ms={3}
                 isLoading={isLoading}
                 onClick={onConfirm}
               >

@@ -11,6 +11,7 @@ import { FiCheck, FiChevronDown, FiChevronUp, FiPhone, FiPlus, FiSearch, FiUser 
 import { customerService, printerService, repairOrderService } from "../services";
 import type { Customer, IntakeInput, Printer } from "../types";
 import { BackButton, Section } from "../components/ui";
+import { BOTTOM_NAV_SPACE } from "../components/BottomNav";
 import { apiErrorMessage } from "../utils/apiError";
 
 /**
@@ -398,7 +399,7 @@ export function QuickIntakePage() {
       </VStack>
 
       {/* Save: always reachable at the bottom of the screen on phones */}
-      <Box position="sticky" bottom={0} mt={4} mx={{ base: -4, md: 0 }} px={{ base: 4, md: 0 }} py={3}
+      <Box position="sticky" bottom={BOTTOM_NAV_SPACE} mt={4} mx={{ base: -4, md: 0 }} px={{ base: 4, md: 0 }} py={3}
         bg={barBg} borderTopWidth={{ base: "1px", md: 0 }} borderColor={barBorder} zIndex="sticky">
         {error && <Alert status="error" borderRadius="md" mb={3} fontSize="sm"><AlertIcon />{error}</Alert>}
         <Button w="full" size="lg" colorScheme="brand" isDisabled={!canSave} isLoading={save.isPending}

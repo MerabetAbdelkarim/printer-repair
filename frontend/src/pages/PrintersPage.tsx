@@ -85,18 +85,26 @@ export function PrintersPage() {
         key: "brand",
         label: t("repairOrderForm.brandLabel"),
         sortable: true,
-        render: (p) => <Text fontSize="sm">{p.brand}</Text>,
+        render: (p) => (
+          <>
+            <Text fontSize="sm">{p.brand}</Text>
+            {/* On phones the model column is hidden, so the model sits under the brand */}
+            <Text fontSize="xs" color="gray.500" display={{ base: "block", md: "none" }}>{p.model}</Text>
+          </>
+        ),
       },
       {
         key: "model",
         label: t("repairOrderForm.modelLabel"),
         sortable: true,
+        hideOnMobile: true,
         render: (p) => <Text fontSize="sm">{p.model}</Text>,
       },
       {
         key: "serialNumber",
         label: t("repairOrderForm.serialNumberLabel"),
         sortable: false,
+        hideOnMobile: true,
         render: (p) => <Text fontSize="sm">{p.serialNumber || "-"}</Text>,
       },
       {
@@ -113,6 +121,7 @@ export function PrintersPage() {
         key: "lastRepair",
         label: t("printers.lastRepair"),
         sortable: true,
+        hideOnMobile: true,
         render: (p) => (
           <Text fontSize="sm">
             {p.repairOrders && p.repairOrders.length > 0
@@ -126,6 +135,7 @@ export function PrintersPage() {
         label: "",
         sortable: false,
         width: "50px",
+        hideOnMobile: true,
         render: (p) => (
           <Tooltip label={t("printers.viewDetails")}>
             <IconButton
@@ -147,8 +157,8 @@ export function PrintersPage() {
     <Box>
       <PageHeader title={t("printers.title")} subtitle={t("printers.subtitle")} />
 
-      <HStack mb={4} spacing={4}>
-        <InputGroup maxW="400px">
+      <HStack mb={4} spacing={{ base: 2, md: 4 }} flexWrap="wrap">
+        <InputGroup maxW={{ base: "full", md: "400px" }}>
           <InputLeftElement><FiSearch /></InputLeftElement>
           <Input
             placeholder={t("printers.searchPlaceholder")}

@@ -4,6 +4,7 @@ import { keyframes } from "@emotion/react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { onConnectionRestored, useConnectionStatus } from "./connectionStatus";
+import { BOTTOM_NAV_SPACE } from "../components/BottomNav";
 
 export const CONNECTION_BANNER_HEIGHT = "6px";
 
@@ -41,7 +42,8 @@ export function ConnectionBanner() {
       title={look.label}
       position="fixed"
       insetInline={0}
-      bottom={0}
+      // Right above the bottom navigation bar on phones (0 on desktop and on the login page)
+      bottom={BOTTOM_NAV_SPACE}
       zIndex="banner"
       h={CONNECTION_BANNER_HEIGHT}
       bg={look.bg}

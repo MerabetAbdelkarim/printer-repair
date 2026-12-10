@@ -5,10 +5,8 @@ import {
   HStack,
   VStack,
   useColorMode,
-  useMediaQuery,
   Badge,
   useToast,
-  Select,
   usePrefersReducedMotion,
   Button,
 } from "@chakra-ui/react";
@@ -36,7 +34,7 @@ import {
   RepairOrderStatus,
 } from "../types";
 import { useTranslation } from "react-i18next";
-import { FiPrinter, FiChevronDown } from "react-icons/fi";
+import { FiChevronDown } from "react-icons/fi";
 
 interface KanbanBoardProps {
   columns: Record<string, KanbanColumnData>;
@@ -45,7 +43,6 @@ interface KanbanBoardProps {
   onLoadMore: (status: string) => void;
   loadingMoreForStatus: string | null;
   onOrderClick: (order: RepairOrder) => void;
-  onPrintReceipt: (order: RepairOrder) => void;
   onStatusChange: (id: number, newStatus: string) => void;
   isUpdating?: boolean;
 }
@@ -58,11 +55,9 @@ const mutedFgLight = "gray.500";
 const KanbanCard = memo(function KanbanCard({
   order,
   onOrderClick,
-  onPrintReceipt,
 }: {
   order: RepairOrder;
   onOrderClick: (order: RepairOrder) => void;
-  onPrintReceipt: (order: RepairOrder) => void;
 }) {
   const { t } = useTranslation();
   const { colorMode } = useColorMode();
@@ -118,17 +113,6 @@ const KanbanCard = memo(function KanbanCard({
           <Text fontWeight="bold" fontSize="sm" fontFamily="mono">
             {order.orderNumber}
           </Text>
-          <Box
-            as="button"
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation();
-              onPrintReceipt(order);
-            }}
-            color="gray.400"
-            _hover={{ color: "brand.500" }}
-          >
-            <FiPrinter size={12} />
-          </Box>
         </HStack>
 
         <Text fontSize="sm" fontWeight="medium" noOfLines={1}>
@@ -215,7 +199,6 @@ const KanbanColumn = memo(function KanbanColumn({
   isLoadingMore,
   onLoadMore,
   onOrderClick,
-  onPrintReceipt,
   activeOrderStatus,
 }: {
   status: string;
@@ -225,7 +208,6 @@ const KanbanColumn = memo(function KanbanColumn({
   isLoadingMore: boolean;
   onLoadMore: () => void;
   onOrderClick: (order: RepairOrder) => void;
-  onPrintReceipt: (order: RepairOrder) => void;
   activeOrderStatus?: string | null;
 }) {
   const { t } = useTranslation();
@@ -314,7 +296,6 @@ const KanbanColumn = memo(function KanbanColumn({
               key={order.id}
               order={order}
               onOrderClick={onOrderClick}
-              onPrintReceipt={onPrintReceipt}
             />
           ))}
         </VStack>
@@ -385,15 +366,12 @@ export function KanbanBoard({
   onLoadMore,
   loadingMoreForStatus,
   onOrderClick,
-  onPrintReceipt,
   onStatusChange,
 }: KanbanBoardProps) {
   const toast = useToast();
   const { t } = useTranslation();
   const { colorMode } = useColorMode();
-  const [isMobile] = useMediaQuery("(max-width: 767px)");
   const [activeOrder, setActiveOrder] = useState<RepairOrder | null>(null);
-  const [mobileStatus, setMobileStatus] = useState<string>(RepairOrderStatus.RECEIVED);
   const boardRef = useRef<HTMLDivElement>(null);
   const autoScrollRef = useRef<number | null>(null);
 
@@ -511,52 +489,6 @@ export function KanbanBoard({
     };
   }, [activeOrder]);
 
-  if (isMobile && !activeOrder) {
-    return (
-      <Box>
-        <Select
-          value={mobileStatus}
-          onChange={(e) => setMobileStatus(e.target.value)}
-          mb={4}
-          size="sm"
-        >
-          {STATUS_ORDER.map((s) => (
-            <option key={s} value={s}>
-              {t(statusLabelKey(s))} ({columns[s]?.count || 0})
-            </option>
-          ))}
-        </Select>
-        <VStack spacing={3} align="stretch">
-          {getVisibleOrders(mobileStatus).map((order) => (
-            <KanbanCard
-              key={order.id}
-              order={order}
-              onOrderClick={onOrderClick}
-              onPrintReceipt={onPrintReceipt}
-            />
-          ))}
-          {hasMore(mobileStatus) && (
-            <Button
-              size="xs"
-              variant="ghost"
-              width="full"
-              rightIcon={loadingMoreForStatus === mobileStatus ? undefined : <FiChevronDown />}
-              isLoading={loadingMoreForStatus === mobileStatus}
-              onClick={() => onLoadMore(mobileStatus)}
-            >
-              {loadingMoreForStatus === mobileStatus
-                ? t("repairOrders.loading")
-                : t("repairOrders.loadMore", {
-                    current: getVisibleOrders(mobileStatus).length,
-                    total: columns[mobileStatus]?.count || 0,
-                  })}
-            </Button>
-          )}
-        </VStack>
-      </Box>
-    );
-  }
-
   return (
     <DndContext
       sensors={sensors}
@@ -591,7 +523,6 @@ export function KanbanBoard({
                 isLoadingMore={loadingMoreForStatus === status}
                 onLoadMore={() => onLoadMore(status)}
                 onOrderClick={onOrderClick}
-                onPrintReceipt={onPrintReceipt}
                 activeOrderStatus={activeOrder?.status}
               />
             </Box>

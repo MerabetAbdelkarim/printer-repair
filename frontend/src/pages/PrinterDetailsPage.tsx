@@ -5,6 +5,7 @@ import { printerService } from "../services";
 import { useTranslation } from "react-i18next";
 import { FiTool, FiChevronRight } from "react-icons/fi";
 import { LoadingState, ErrorState, Section, InfoRow, StatusBadge, EmptyState, BackButton } from "../components/ui";
+import { PhoneActions } from "../components/PhoneActions";
 import { useColorMode } from "@chakra-ui/react";
 
 export function PrinterDetailsPage() {
@@ -40,7 +41,7 @@ export function PrinterDetailsPage() {
       <Section title={t("repairOrders.printerInfo")}>
         <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
           <InfoRow label={t("customers.table.fullName")} value={printer.customer.fullName} />
-          <InfoRow label={t("customers.table.phone")} value={printer.customer.phone} />
+          <InfoRow label={t("customers.table.phone")} value={<PhoneActions phone={printer.customer.phone} />} />
           <InfoRow label={t("repairOrderForm.brandLabel")} value={printer.brand} />
           <InfoRow label={t("repairOrderForm.modelLabel")} value={printer.model} />
           <InfoRow label={t("repairOrderForm.serialNumberLabel")} value={printer.serialNumber} />

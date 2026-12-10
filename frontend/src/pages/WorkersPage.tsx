@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
 import {
-  Box, Button, Text, Badge, HStack, IconButton, Tooltip, Spinner, useToast, useClipboard,
+  Box, Button, Text, Badge, HStack, Spinner, useToast, useClipboard,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalFooter, Code, Alert, AlertIcon,
 } from "@chakra-ui/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +11,7 @@ import { FiEdit2, FiTrash2, FiUserCheck, FiUserX, FiLock, FiPlus } from "react-i
 import { UserFormModal } from "../components/UserFormModal";
 import { useTranslation } from "react-i18next";
 import { PageHeader, LoadingState, ErrorState, ConfirmDialog, HistoryCounts } from "../components/ui";
-import { DataTable, Column } from "../components/table";
+import { DataTable, Column, RowActions } from "../components/table";
 import { apiErrorMessage } from "../utils/apiError";
 
 export function WorkersPage() {
@@ -163,12 +163,14 @@ export function WorkersPage() {
         key: "username",
         label: t("workers.table.username"),
         sortable: true,
+        hideOnMobile: true,
         render: (u) => <Text>{u.username}</Text>,
       },
       {
         key: "role",
         label: t("workers.table.role"),
         sortable: false,
+        hideOnMobile: true,
         render: (u) => (
           <Badge colorScheme={u.role === Role.ADMIN ? "purple" : "blue"} variant="subtle">
             {u.role === Role.ADMIN ? t("role.admin") : t("role.worker")}
@@ -189,45 +191,23 @@ export function WorkersPage() {
         key: "actions",
         label: t("workers.table.actions"),
         sortable: false,
-        width: "200px",
+        width: { base: "48px", md: "200px" },
         render: (u) => (
-          <HStack spacing={1}>
-            <Tooltip label={t("workers.edit")}>
-              <IconButton
-                aria-label={t("workers.editAria")}
-                icon={<FiEdit2 />} size="sm" variant="ghost"
-                onClick={(e) => { e.stopPropagation(); handleEdit(u); }}
-              />
-            </Tooltip>
-            <Tooltip label={u.isActive ? t("workers.disable") : t("workers.enable")}>
-              <IconButton
-                aria-label={t("workers.toggleStatusAria")}
-                icon={u.isActive ? <FiUserX /> : <FiUserCheck />}
-                size="sm" variant="ghost"
-                colorScheme={u.isActive ? "orange" : "green"}
-                isLoading={toggleActiveMutation.isPending}
-                onClick={(e) => { e.stopPropagation(); toggleActiveMutation.mutate(u.id); }}
-              />
-            </Tooltip>
-            <Tooltip label={t("workers.resetPassword")}>
-              <IconButton
-                aria-label={t("workers.resetPasswordAria")}
-                icon={<FiLock />} size="sm" variant="ghost"
-                colorScheme="yellow"
-                onClick={(e) => { e.stopPropagation(); setResetTarget(u); }}
-              />
-            </Tooltip>
-            {u.role !== Role.ADMIN && (
-              <Tooltip label={t("workers.delete")}>
-                <IconButton
-                  aria-label={t("workers.deleteAria")}
-                  icon={<FiTrash2 />} size="sm" variant="ghost"
-                  colorScheme="red"
-                  onClick={(e) => { e.stopPropagation(); setDeleteTarget(u); }}
-                />
-              </Tooltip>
-            )}
-          </HStack>
+          <RowActions
+            actions={[
+              { label: t("workers.edit"), icon: <FiEdit2 />, onClick: () => handleEdit(u) },
+              {
+                label: u.isActive ? t("workers.disable") : t("workers.enable"),
+                icon: u.isActive ? <FiUserX /> : <FiUserCheck />,
+                colorScheme: u.isActive ? "orange" : "green",
+                onClick: () => toggleActiveMutation.mutate(u.id),
+              },
+              { label: t("workers.resetPassword"), icon: <FiLock />, colorScheme: "yellow", onClick: () => setResetTarget(u) },
+              ...(u.role !== Role.ADMIN
+                ? [{ label: t("workers.delete"), icon: <FiTrash2 />, colorScheme: "red", onClick: () => setDeleteTarget(u) }]
+                : []),
+            ]}
+          />
         ),
       },
     ],

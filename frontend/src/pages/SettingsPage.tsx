@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { IconType } from "react-icons";
 import { FiUsers, FiLock, FiDatabase, FiChevronRight } from "react-icons/fi";
+import { PreferenceRows } from "../components/PreferenceToggles";
 import { Section } from "../components/ui";
 import { BackupSection } from "../components/BackupSection";
 import { ChangePasswordForm } from "../components/ChangePasswordForm";
@@ -97,6 +98,9 @@ export function SettingsPage() {
         current.render()
       ) : (
         <VStack align="stretch" spacing={2} maxW="600px">
+          {/* Changed in place, no sub-page */}
+          <PreferenceRows />
+
           {items.map((item) => (
             <Flex
               key={item.key}

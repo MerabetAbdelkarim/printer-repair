@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
-  Box, Button, HStack, VStack, Text, Badge, Table, Thead, Tbody, Tr, Th, Td,
-  Input, Select, IconButton, Tooltip, Flex, Spinner, Divider, Textarea,
+  Box, Button, HStack, VStack, Text, Badge,
+  Input, Select, IconButton, Divider, Textarea,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalCloseButton,
   ModalFooter, FormControl, FormLabel, NumberInput, NumberInputField, useDisclosure, useToast,
 } from "@chakra-ui/react";
@@ -12,7 +12,8 @@ import { invoiceService } from "../services/invoiceService";
 import { customerService } from "../services/customerService";
 import { useTranslation } from "react-i18next";
 import { PageHeader, Section, ConfirmDialog } from "../components/ui";
-import type { CreateInvoiceInput } from "../types";
+import type { CreateInvoiceInput, Invoice } from "../types";
+import { DataTable, RowActions, type Column } from "../components/table";
 import { useAuth } from "../hooks/useAuth";
 import { Role } from "../types";
 import { apiErrorMessage } from "../utils/apiError";
@@ -48,10 +49,52 @@ export function InvoicesPage() {
     { description: "", quantity: 1, unitPrice: 0 },
   ]);
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, isFetching } = useQuery({
     queryKey: ["invoices", q, status, page],
     queryFn: () => invoiceService.findAll({ q: q || undefined, status: status || undefined, page, limit: 10, sortBy: "issueDate", sortOrder: "desc" }),
   });
+
+  const columns: Column<Invoice>[] = [
+    { key: "number", label: t("invoices.table.number"), render: (inv) => <Text fontWeight="bold" fontSize="xs" whiteSpace="nowrap">{inv.invoiceNumber}</Text> },
+    {
+      key: "customer",
+      label: t("invoices.table.customer"),
+      render: (inv) => (
+        <Text fontSize="xs">
+          {inv.customer.fullName}{" "}
+          {inv.customer.isInstitution && <Badge colorScheme="purple" fontSize="9px">{t("customers.institution")}</Badge>}
+        </Text>
+      ),
+    },
+    { key: "date", label: t("invoices.table.date"), hideOnMobile: true, render: (inv) => <Text fontSize="xs">{new Date(inv.issueDate).toLocaleDateString("en-GB")}</Text> },
+    {
+      key: "total",
+      label: t("invoices.table.total"),
+      render: (inv) => (
+        <Text fontSize="xs" fontWeight="bold" whiteSpace="nowrap">
+          {inv.total.toLocaleString("fr-DZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DA
+        </Text>
+      ),
+    },
+    { key: "status", label: t("invoices.table.status"), render: (inv) => <Badge colorScheme={statusColor[inv.status] || "gray"} fontSize="xs">{t(`invoices.status.${inv.status}`)}</Badge> },
+    {
+      key: "actions",
+      label: t("invoices.table.actions"),
+      hideOnMobile: true,
+      render: (inv) => (
+        <RowActions
+          actions={[
+            { label: t("invoices.view"), icon: <FiEye />, onClick: () => navigate(`/invoices/${inv.id}`) },
+            { label: t("invoices.print"), icon: <FiPrinter />, onClick: () => navigate(`/invoices/${inv.id}`) },
+            // Only drafts can be deleted; an issued invoice is cancelled instead so its number stays unique
+            ...(isAdmin && inv.status === "DRAFT"
+              ? [{ label: t("invoices.delete"), icon: <FiTrash2 />, colorScheme: "red", onClick: () => { setDeleteId(inv.id); onDelOpen(); } }]
+              : []),
+          ]}
+        />
+      ),
+    },
+  ];
 
   const { data: customerResults } = useQuery({
     queryKey: ["customers-search", customerSearch],
@@ -113,8 +156,8 @@ export function InvoicesPage() {
 
       <Section>
         <HStack spacing={3} mb={4} flexWrap="wrap">
-          <Input placeholder={t("invoices.searchPlaceholder")} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} maxW="300px" size="sm" />
-          <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} maxW="160px" size="sm" placeholder={t("invoices.allStatuses")}>
+          <Input placeholder={t("invoices.searchPlaceholder")} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} maxW={{ base: "full", md: "300px" }} />
+          <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} maxW={{ base: "full", md: "180px" }} placeholder={t("invoices.allStatuses")}>
             <option value="DRAFT">{t("invoices.status.DRAFT")}</option>
             <option value="SENT">{t("invoices.status.SENT")}</option>
             <option value="PAID">{t("invoices.status.PAID")}</option>
@@ -123,54 +166,17 @@ export function InvoicesPage() {
           </Select>
         </HStack>
 
-        {isPending ? (
-          <Flex justify="center" py={10}><Spinner /></Flex>
-        ) : !data || data.invoices.length === 0 ? (
-          <Text color="gray.500" textAlign="center" py={10}>{t("invoices.noData")}</Text>
-        ) : (
-          <>
-            <Box overflowX="auto">
-              <Table size="sm" variant="simple">
-                <Thead>
-                  <Tr>
-                    <Th>{t("invoices.table.number")}</Th>
-                    <Th>{t("invoices.table.customer")}</Th>
-                    <Th>{t("invoices.table.date")}</Th>
-                    <Th>{t("invoices.table.total")}</Th>
-                    <Th>{t("invoices.table.status")}</Th>
-                    <Th>{t("invoices.table.actions")}</Th>
-                  </Tr>
-                </Thead>
-                <Tbody>
-                  {data.invoices.map((inv) => (
-                    <Tr key={inv.id} _hover={{ bg: "gray.50", _dark: { bg: "gray.700" } } as any}>
-                      <Td fontWeight="bold" fontSize="xs">{inv.invoiceNumber}</Td>
-                      <Td fontSize="xs">{inv.customer.fullName} {inv.customer.isInstitution && <Badge ml={1} colorScheme="purple" fontSize="9px">{t("customers.institution")}</Badge>}</Td>
-                      <Td fontSize="xs">{new Date(inv.issueDate).toLocaleDateString("en-GB")}</Td>
-                      <Td fontSize="xs" fontWeight="bold">{inv.total.toLocaleString("fr-DZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DA</Td>
-                      <Td><Badge colorScheme={statusColor[inv.status] || "gray"} fontSize="xs">{t(`invoices.status.${inv.status}`)}</Badge></Td>
-                      <Td>
-                        <HStack spacing={1}>
-                          <Tooltip label={t("invoices.view")}><IconButton aria-label="view" icon={<FiEye />} size="xs" variant="ghost" onClick={() => navigate(`/invoices/${inv.id}`)} /></Tooltip>
-                          <Tooltip label={t("invoices.print")}><IconButton aria-label="print" icon={<FiPrinter />} size="xs" variant="ghost" onClick={() => navigate(`/invoices/${inv.id}`)} /></Tooltip>
-                          {/* Only drafts can be deleted; an issued invoice is cancelled instead so its number stays unique */}
-                          {isAdmin && <Tooltip label={inv.status === "DRAFT" ? t("invoices.delete") : t("invoices.deleteOnlyDraft")}>
-                            <IconButton aria-label="delete" icon={<FiTrash2 />} size="xs" variant="ghost" colorScheme="red" isDisabled={inv.status !== "DRAFT"} onClick={() => { setDeleteId(inv.id); onDelOpen(); }} />
-                          </Tooltip>}
-                        </HStack>
-                      </Td>
-                    </Tr>
-                  ))}
-                </Tbody>
-              </Table>
-            </Box>
-            <HStack justify="space-between" mt={4}>
-              <Button size="xs" isDisabled={page <= 1} onClick={() => setPage((p) => p - 1)}>{t("customers.previous")}</Button>
-              <Text fontSize="xs">{t("customers.pageInfo", { page, totalPages: data.totalPages })}</Text>
-              <Button size="xs" isDisabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)}>{t("customers.next")}</Button>
-            </HStack>
-          </>
-        )}
+        {/* The table is always shown, with its "no data" row when empty */}
+        <DataTable<Invoice>
+          columns={columns}
+          data={data?.invoices ?? []}
+          isLoading={isPending}
+          isFetching={isFetching}
+          onRowClick={(inv) => navigate(`/invoices/${inv.id}`)}
+          rowKey={(inv) => inv.id}
+          emptyMessage={t("invoices.noData")}
+          pagination={data ? { page, totalPages: data.totalPages, total: data.total, limit: 10, onChange: setPage } : undefined}
+        />
       </Section>
 
       <ConfirmDialog

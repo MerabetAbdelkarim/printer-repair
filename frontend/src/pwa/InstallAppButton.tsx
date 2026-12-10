@@ -26,13 +26,14 @@ export function InstallAppButton() {
   return (
     <>
       <Button
-        variant="solid"
+        variant="outline"
         colorScheme="brand"
         leftIcon={<FiDownload />}
         onClick={mode === "prompt" ? install : iosHelp.onOpen}
-        w="full"
+        w="calc(100% - 16px)"
+        mx={2}
+        h="40px"
         justifyContent="flex-start"
-        size="md"
         mb={2}
       >
         {t("pwa.install")}

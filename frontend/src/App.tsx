@@ -30,7 +30,8 @@ export function App() {
   const theme = getTheme(dir);
 
   return (
-    <ChakraProvider theme={theme}>
+    // Toasts at the top: the bottom of the screen belongs to the navigation bar on phones
+    <ChakraProvider theme={theme} toastOptions={{ defaultOptions: { position: "top" } }}>
       <ColorModeScript initialColorMode={theme.config?.initialColorMode} />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>

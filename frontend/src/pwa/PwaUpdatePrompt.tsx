@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useConnectionStatus } from "../connection/connectionStatus";
 import { CONNECTION_BANNER_HEIGHT } from "../connection/ConnectionBanner";
+import { BOTTOM_NAV_SPACE } from "../components/BottomNav";
 
 // Installed apps stay open for days: check for a new deployment every hour, not only on reload
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
@@ -38,7 +39,8 @@ export function PwaUpdatePrompt() {
       role="status"
       position="fixed"
       zIndex="toast"
-      bottom={`calc(16px + ${bannerVisible ? CONNECTION_BANNER_HEIGHT : "0px"} + env(safe-area-inset-bottom, 0px))`}
+      // Above the connection strip and the phone's bottom bar (the bar already includes the home-indicator area)
+      bottom={`calc(16px + ${bannerVisible ? CONNECTION_BANNER_HEIGHT : "0px"} + max(${BOTTOM_NAV_SPACE}, env(safe-area-inset-bottom, 0px)))`}
       insetInlineEnd={4}
       insetInlineStart={{ base: 4, sm: "auto" }}
       maxW={{ sm: "sm" }}
