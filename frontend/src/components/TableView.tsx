@@ -9,16 +9,13 @@ import {
   Box,
   Text,
   HStack,
-  IconButton,
   useColorMode,
-  Tooltip,
   Flex,
 } from "@chakra-ui/react";
 import {
   FiChevronUp,
   FiChevronDown,
   FiChevronsUp,
-  FiChevronRight,
 } from "react-icons/fi";
 import { RepairOrder } from "../types";
 import { StatusMenu } from "./StatusMenu";
@@ -40,11 +37,17 @@ interface Column {
   field: SortField | null;
   label: string;
   sortable: boolean;
-  /** Left out on phones: the row keeps order number, customer + printer, and status */
-  hideOnMobile?: boolean;
+  /** Screen size from which the column shows; narrower screens fold its data into the customer cell or leave it out */
+  from?: Breakpoint;
 }
 
-const mobileHidden = { base: "none", md: "table-cell" };
+type Breakpoint = "md" | "lg" | "xl" | "2xl";
+// Columns appear one by one as the screen widens, so the table always fits without sideways scrolling
+const showFrom = (bp?: Breakpoint) => (bp ? { base: "none", [bp]: "table-cell" } : undefined);
+const showBelow = (bp: Breakpoint, display = "block") => ({ base: display, [bp]: "none" });
+const cellPx = { base: 3, md: 4 };
+
+const printerName = (o: RepairOrder) => [o.printer?.brand, o.printer?.model].filter(Boolean).join(" ") || "-";
 
 const shortOrderNumber = (n: string) => n.replace(/^[A-Z]+-\d{4}-0*/, "") || n;
 
@@ -70,14 +73,12 @@ export function TableView({
     () => [
       { field: "orderNumber", label: t("repairOrders.table.orderNumber"), sortable: true },
       { field: null, label: t("repairOrders.table.customer"), sortable: false },
-      { field: null, label: t("repairOrders.table.phone"), sortable: false, hideOnMobile: true },
-      { field: null, label: t("repairOrders.table.brand"), sortable: false, hideOnMobile: true },
-      { field: null, label: t("repairOrders.table.model"), sortable: false, hideOnMobile: true },
-      { field: null, label: t("repairOrders.table.serialNumber"), sortable: false, hideOnMobile: true },
+      { field: null, label: t("repairOrders.table.phone"), sortable: false, from: "xl" },
+      { field: null, label: t("repairOrders.table.printer"), sortable: false, from: "md" },
+      { field: null, label: t("repairOrders.table.serialNumber"), sortable: false, from: "2xl" },
       { field: null, label: t("repairOrders.table.status"), sortable: false },
-      { field: null, label: t("repairOrders.table.technician"), sortable: false, hideOnMobile: true },
-      { field: "receivedAt", label: t("repairOrders.table.receivedDate"), sortable: true, hideOnMobile: true },
-      { field: null, label: t("repairOrders.table.actions"), sortable: false, hideOnMobile: true },
+      { field: null, label: t("repairOrders.table.technician"), sortable: false, from: "xl" },
+      { field: "receivedAt", label: t("repairOrders.table.receivedDate"), sortable: true, from: "md" },
     ],
     [t]
   );
@@ -114,8 +115,8 @@ export function TableView({
                     textTransform="none"
                     color={mutedFg}
                     py={3}
-                    px={{ base: 3, md: 4 }}
-                    display={col.hideOnMobile ? mobileHidden : undefined}
+                    px={cellPx}
+                    display={showFrom(col.from)}
                   >
                     <HStack spacing={1} whiteSpace="nowrap">
                       <Text>{col.label}</Text>
@@ -148,64 +149,49 @@ export function TableView({
                     onClick={() => onOrderClick(order)}
                     borderColor={borderColor}
                   >
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }}>
+                    <Td borderColor={borderColor} py={2.5} px={cellPx}>
                       <Text fontFamily="mono" fontWeight="medium" fontSize="sm" whiteSpace="nowrap" title={order.orderNumber}>
-                        {/* Phones: just the order's sequence (PR-2026-000581 → #581) so the customer column gets the room */}
-                        <Box as="span" display={{ base: "none", md: "inline" }}>{order.orderNumber}</Box>
-                        <Box as="span" display={{ base: "inline", md: "none" }}>#{shortOrderNumber(order.orderNumber)}</Box>
+                        {/* Until there is room for it, just the order's sequence (PR-2026-000581 → #581) */}
+                        <Box as="span" display={{ base: "none", "2xl": "inline" }}>{order.orderNumber}</Box>
+                        <Box as="span" display={showBelow("2xl", "inline")}>#{shortOrderNumber(order.orderNumber)}</Box>
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }}>
-                      <Text fontSize="sm">{order.customer.fullName}</Text>
-                      {/* Phones hide the printer columns, so the printer sits under the customer */}
-                      <Text fontSize="xs" color={mutedFg} display={{ base: "block", md: "none" }}>
-                        {[order.printer?.brand, order.printer?.model].filter(Boolean).join(" ") || "-"}
+                    <Td borderColor={borderColor} py={2.5} px={cellPx}>
+                      <Text fontSize="sm" noOfLines={1}>{order.customer.fullName}</Text>
+                      {/* Phones have no printer column, so the printer sits under the customer */}
+                      <Text fontSize="xs" color={mutedFg} display={showBelow("md")}>
+                        {printerName(order)}
                       </Text>
-                    </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
-                      <Text fontSize="sm" color={mutedFg}>
+                      {/* Until the phone column shows, the phone sits under the customer */}
+                      <Text fontSize="xs" color={mutedFg} dir="ltr" textAlign="start" display={{ base: "none", md: "block", xl: "none" }}>
                         {order.customer.phone}
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
-                      <Text fontSize="sm">{order.printer?.brand || "-"}</Text>
+                    <Td borderColor={borderColor} py={2.5} px={cellPx} display={showFrom("xl")}>
+                      <Text fontSize="sm" color={mutedFg} whiteSpace="nowrap">
+                        {order.customer.phone}
+                      </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
-                      <Text fontSize="sm">{order.printer?.model || "-"}</Text>
+                    <Td borderColor={borderColor} py={2.5} px={cellPx} display={showFrom("md")}>
+                      <Text fontSize="sm" noOfLines={1}>{printerName(order)}</Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
+                    <Td borderColor={borderColor} py={2.5} px={cellPx} display={showFrom("2xl")}>
                       <Text fontSize="sm" color={mutedFg}>
                         {order.printer?.serialNumber || "-"}
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }}>
+                    <Td borderColor={borderColor} py={2.5} px={cellPx}>
                       <StatusMenu order={order} size="sm" />
                     </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
-                      <Text fontSize="sm" color={mutedFg}>
+                    <Td borderColor={borderColor} py={2.5} px={cellPx} display={showFrom("xl")}>
+                      <Text fontSize="sm" color={mutedFg} noOfLines={1}>
                         {order.createdByUser.fullName}
                       </Text>
                     </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
-                      <Text fontSize="sm" color={mutedFg}>
+                    <Td borderColor={borderColor} py={2.5} px={cellPx} display={showFrom("md")}>
+                      <Text fontSize="sm" color={mutedFg} whiteSpace="nowrap">
                         {new Date(order.receivedAt).toLocaleDateString()}
                       </Text>
-                    </Td>
-                    <Td borderColor={borderColor} py={2.5} px={{ base: 3, md: 4 }} display={mobileHidden}>
-                      <HStack spacing={1}>
-                        <Tooltip label={t("repairOrders.view")}>
-                          <IconButton
-                            aria-label={t("repairOrders.viewAria")}
-                            icon={<FiChevronRight />}
-                            size="xs"
-                            variant="ghost"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOrderClick(order);
-                            }}
-                          />
-                        </Tooltip>
-                      </HStack>
                     </Td>
                   </Tr>
                 ))

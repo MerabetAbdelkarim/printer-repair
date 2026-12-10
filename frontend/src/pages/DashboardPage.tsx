@@ -185,7 +185,9 @@ export function DashboardPage() {
         title={t("dashboard.title")}
         subtitle={t("dashboard.subtitle")}
         actions={
+          // Phones/tablets already have intake as the big middle button of the bottom bar
           <Button
+            display={{ base: "none", lg: "inline-flex" }}
             size="sm"
             colorScheme="brand"
             leftIcon={<FiPlus />}

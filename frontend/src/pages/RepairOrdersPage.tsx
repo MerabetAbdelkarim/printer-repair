@@ -175,8 +175,9 @@ export function RepairOrdersPage() {
                   {t("repairOrders.refresh")}
                 </Button>
               )}
-              <Button leftIcon={<FiPlus />} colorScheme="brand" onClick={() => navigate("/repair-orders/create")}>
-                {isMobile ? t("nav.intake") : t("repairOrders.createOrder")}
+              {/* Phones/tablets already have intake as the big middle button of the bottom bar */}
+              <Button leftIcon={<FiPlus />} colorScheme="brand" onClick={() => navigate("/repair-orders/create")} display={{ base: "none", lg: "inline-flex" }}>
+                {t("repairOrders.createOrder")}
               </Button>
             </HStack>
           }

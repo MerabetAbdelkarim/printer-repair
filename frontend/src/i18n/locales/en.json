@@ -29,7 +29,7 @@
   "dashboard.title": "Dashboard",
   "dashboard.subtitle": "Workshop activity overview",
   "dashboard.loadError": "Failed to load statistics",
-  "dashboard.newOrder": "New Order",
+  "dashboard.newOrder": "Printer intake",
   "dashboard.kpi.total": "Total Orders",
   "dashboard.kpi.totalHint": "All repair orders",
   "dashboard.kpi.pending": "Pending",
@@ -187,7 +187,7 @@
   "printers.repairHistory": "Repair History",
   "printers.noRepairHistory": "No repair history for this printer.",
   "printers.viewDetails": "View Details",
-  "printers.createRepairOrder": "Create Repair Order for this Printer",
+  "printers.createRepairOrder": "Intake this printer",
   "printers.backToList": "Back to Printers",
   "printers.pageInfo": "Page {{page}} of {{totalPages}}",
   "printers.notFound": "Printer not found",
@@ -195,7 +195,7 @@
   "printers.requiredFields": "Brand and model are required",
   "repairOrders.title": "Repair Orders",
   "repairOrders.subtitle": "Manage printer repair orders",
-  "repairOrders.createOrder": "Create Order",
+  "repairOrders.createOrder": "Printer intake",
   "repairOrders.searchPlaceholder": "Search by order, customer, phone, serial...",
   "repairOrders.allStatuses": "All Statuses",
   "repairOrders.sortByDate": "Received Date",
@@ -558,5 +558,6 @@
   "prefs.themeHint": "Light or dark theme",
   "prefs.languageHint": "Interface language",
   "logoutConfirm.title": "Log out",
-  "logoutConfirm.body": "Are you sure you want to log out?"
+  "logoutConfirm.body": "Are you sure you want to log out?",
+  "repairOrders.table.printer": "Printer"
 }

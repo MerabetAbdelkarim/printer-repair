@@ -92,21 +92,31 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
           { label: t("nav.orders"), icon: FiTool, to: "/repair-orders", isActive: at("/repair-orders") && !onIntake },
         ])}
 
-        <Flex flex={1} justify="center" align="flex-start">
-          <Flex
-            as={RouterLink}
-            to={INTAKE_PATH}
-            aria-label={t("nav.intake")}
-            aria-current={onIntake ? "page" : undefined}
-            direction="column"
-            align="center"
-            mt="-18px"
-            gap={0.5}
-            sx={{ WebkitTapHighlightColor: "transparent" }}
-          >
+        {/* Same column layout as the other items so its label lines up with theirs; only the round button rises above the bar */}
+        <Flex
+          as={RouterLink}
+          to={INTAKE_PATH}
+          aria-label={t("nav.intake")}
+          aria-current={onIntake ? "page" : undefined}
+          flex={1}
+          direction="column"
+          align="center"
+          justify="center"
+          gap={0.5}
+          h="full"
+          color={onIntake ? "brand.500" : muted}
+          fontWeight={onIntake ? "bold" : "medium"}
+          role="group"
+          sx={{ WebkitTapHighlightColor: "transparent" }}
+        >
+          <Box position="relative" w="22px" h="22px">
             <Box
-              w="56px"
-              h="56px"
+              position="absolute"
+              left="50%"
+              bottom="3px"
+              transform="translateX(-50%)"
+              w="52px"
+              h="52px"
               borderRadius="full"
               bg="brand.500"
               color="white"
@@ -116,15 +126,15 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
               boxShadow="0 4px 12px rgba(79,70,229,0.45)"
               borderWidth="4px"
               borderColor={isDark ? "gray.900" : "white"}
-              _active={{ transform: "scale(0.95)" }}
               transition="transform 0.1s"
+              _groupActive={{ transform: "translateX(-50%) scale(0.95)" }}
             >
               <FiPlus size={26} />
             </Box>
-            <Text fontSize="11px" lineHeight="short" fontWeight="bold" color={onIntake ? "brand.500" : muted}>
-              {t("nav.intake")}
-            </Text>
-          </Flex>
+          </Box>
+          <Text fontSize="11px" lineHeight="short" noOfLines={1}>
+            {t("nav.intake")}
+          </Text>
         </Flex>
 
         {side([

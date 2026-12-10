@@ -29,7 +29,7 @@
   "dashboard.title": "لوحة التحكم",
   "dashboard.subtitle": "نظرة شاملة على نشاط الورشة",
   "dashboard.loadError": "فشل تحميل الإحصائيات",
-  "dashboard.newOrder": "أمر جديد",
+  "dashboard.newOrder": "استلام طابعة",
   "dashboard.kpi.total": "إجمالي الطلبات",
   "dashboard.kpi.totalHint": "جميع أوامر الإصلاح",
   "dashboard.kpi.pending": "قيد الانتظار",
@@ -187,7 +187,7 @@
   "printers.repairHistory": "سجل الإصلاحات",
   "printers.noRepairHistory": "لا يوجد سجل إصلاحات لهذه الطابعة.",
   "printers.viewDetails": "عرض التفاصيل",
-  "printers.createRepairOrder": "إنشاء أمر إصلاح لهذه الطابعة",
+  "printers.createRepairOrder": "استلام هذه الطابعة",
   "printers.backToList": "العودة إلى الطابعات",
   "printers.pageInfo": "صفحة {{page}} من {{totalPages}}",
   "printers.notFound": "الطابعة غير موجودة",
@@ -195,7 +195,7 @@
   "printers.requiredFields": "العلامة التجارية والموديل مطلوبان",
   "repairOrders.title": "أوامر الإصلاح",
   "repairOrders.subtitle": "إدارة أوامر إصلاح الطابعات",
-  "repairOrders.createOrder": "إنشاء أمر إصلاح",
+  "repairOrders.createOrder": "استلام طابعة",
   "repairOrders.searchPlaceholder": "البحث بالرقم أو العميل أو الهاتف أو الرقم التسلسلي...",
   "repairOrders.allStatuses": "جميع الحالات",
   "repairOrders.sortByDate": "تاريخ الاستلام",
@@ -558,5 +558,6 @@
   "prefs.themeHint": "الوضع الفاتح أو الداكن",
   "prefs.languageHint": "لغة واجهة التطبيق",
   "logoutConfirm.title": "تسجيل الخروج",
-  "logoutConfirm.body": "هل أنت متأكد من الخروج؟"
+  "logoutConfirm.body": "هل أنت متأكد من الخروج؟",
+  "repairOrders.table.printer": "الطابعة"
 }
