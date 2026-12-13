@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { Box, Text, HStack, Button, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Select, Badge, useToast } from "@chakra-ui/react";
+import { Box, Text, HStack, Button, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Select, Badge, useToast, useMediaQuery } from "@chakra-ui/react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { FiArrowRight } from "react-icons/fi";
+import { FiArrowRight, FiDownload } from "react-icons/fi";
 import { invoiceService } from "../services/invoiceService";
 import { useAuth } from "../hooks/useAuth";
 import { Role, INVOICE_STATUS_TRANSITIONS } from "../types";
@@ -46,6 +46,13 @@ function numberToFrenchWords(n: number): string {
     return s.trim();
   }
   let res = "";
+  const millions = Math.floor(n / 1_000_000);
+  if (millions > 0) {
+    res = (millions === 1 ? "Un Million" : under1000(millions) + " Millions");
+    n %= 1_000_000;
+    if (n === 0) return res;
+    res += " ";
+  }
   const thousands = Math.floor(n / 1000);
   const rest = n % 1000;
   if (thousands > 0) {
@@ -53,7 +60,7 @@ function numberToFrenchWords(n: number): string {
     else res += under1000(thousands) + " Mille";
     if (rest > 0) res += " " + under1000(rest);
   } else {
-    res = under1000(rest);
+    res += under1000(rest);
   }
   return res;
 }
@@ -71,6 +78,11 @@ export function InvoiceDetailsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === Role.ADMIN;
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pageImage, setPageImage] = useState<string | null>(null);
+  // Small screens, and browsers that can't show a PDF inside the page (Chrome on Android...), get the invoice as an
+  // image plus a download button; the built-in PDF viewer's toolbar is too cramped on a phone anyway
+  const [isSmallScreen] = useMediaQuery("(max-width: 767px)", { ssr: false });
+  const canEmbedPdf = !isSmallScreen && typeof navigator !== "undefined" && navigator.pdfViewerEnabled === true;
 
   const { data: inv, isPending } = useQuery({
     queryKey: ["invoice", id],
@@ -98,21 +110,21 @@ export function InvoiceDetailsPage() {
       const el = document.getElementById("invoice-print-source");
       if (!el) return;
       const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-      const imgData = canvas.toDataURL("image/png");
+      // JPEG keeps the file small enough to send on WhatsApp (PNG made it ~7 MB)
+      const imgData = canvas.toDataURL("image/jpeg", 0.92);
+      setPageImage(imgData);
       const pdf = new jsPDF("p", "mm", "a4");
       const pdfW = pdf.internal.pageSize.getWidth();
       const pdfH = pdf.internal.pageSize.getHeight();
-      const imgW = pdfW - 10;
-      const imgH = (canvas.height * imgW) / canvas.width;
-      if (imgH > pdfH - 10) {
-        const scale = (pdfH - 10) / imgH;
-        const w = imgW * scale;
-        const h = pdfH - 10;
-        const x = (pdfW - w) / 2;
-        pdf.addImage(imgData, "PNG", x, 5, w, h);
-      } else {
-        pdf.addImage(imgData, "PNG", 5, 5, imgW, imgH);
-      }
+      // 10 mm on every side: most printers can't print the outer 4-6 mm of the sheet
+      const MARGIN = 10;
+      const boxW = pdfW - 2 * MARGIN;
+      const boxH = pdfH - 2 * MARGIN;
+      // Fit to the printable box, shrinking a long invoice so it stays on one page
+      const scale = Math.min(boxW / canvas.width, boxH / canvas.height);
+      const w = canvas.width * scale;
+      const h = canvas.height * scale;
+      pdf.addImage(imgData, "JPEG", (pdfW - w) / 2, MARGIN, w, h);
       const blob = pdf.output("blob");
       url = URL.createObjectURL(blob);
       setPdfUrl(url);
@@ -158,6 +170,21 @@ export function InvoiceDetailsPage() {
         )}
       </HStack>
 
+      {!canEmbedPdf && pdfUrl && (
+        <Button
+          as="a"
+          href={pdfUrl}
+          download={`Facture-${inv.invoiceNumber}.pdf`}
+          colorScheme="brand"
+          leftIcon={<FiDownload />}
+          w="full"
+          mb={3}
+          className="no-print"
+        >
+          {t("invoices.downloadPdf")}
+        </Button>
+      )}
+
       {/* PDF Viewer - browser native - full width, no side gaps */}
       {/* Full-bleed viewer: the negative margins cancel the layout padding (MainLayout: 4 / 6 / 8) */}
       <Box bg="#323639" mx={{ base: -4, md: -6, lg: -8 }} mt={-2} mb={{ base: -4, md: -6, lg: -8 }} minH="calc(100vh - 80px)">
@@ -166,8 +193,12 @@ export function InvoiceDetailsPage() {
             <Spinner size="lg" color="white" />
             <Text color="white" ms={3} fontSize="sm">{t("invoices.generatingPdf")}</Text>
           </Flex>
-        ) : (
+        ) : canEmbedPdf ? (
           <iframe src={pdfUrl} title="Facture PDF" style={{ width: "100%", height: "calc(100vh - 80px)", border: "none", display: "block" }} />
+        ) : (
+          <Box p={3}>
+            <Box as="img" src={pageImage ?? undefined} alt={`Facture ${inv.invoiceNumber}`} w="full" maxW="800px" mx="auto" display="block" bg="white" boxShadow="lg" />
+          </Box>
         )}
       </Box>
 

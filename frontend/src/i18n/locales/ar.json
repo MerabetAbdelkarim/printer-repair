@@ -559,5 +559,6 @@
   "prefs.languageHint": "لغة واجهة التطبيق",
   "logoutConfirm.title": "تسجيل الخروج",
   "logoutConfirm.body": "هل أنت متأكد من الخروج؟",
-  "repairOrders.table.printer": "الطابعة"
+  "repairOrders.table.printer": "الطابعة",
+  "invoices.downloadPdf": "تحميل PDF"
 }

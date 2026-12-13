@@ -559,5 +559,6 @@
   "prefs.languageHint": "Interface language",
   "logoutConfirm.title": "Log out",
   "logoutConfirm.body": "Are you sure you want to log out?",
-  "repairOrders.table.printer": "Printer"
+  "repairOrders.table.printer": "Printer",
+  "invoices.downloadPdf": "Download PDF"
 }
