@@ -69,6 +69,102 @@ function formatMoney(v: number): string {
   return v.toLocaleString("fr-DZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+/**
+ * A4 PDF from the rendered invoice, at full width with a 10 mm margin (most printers can't print the outer 4-6 mm).
+ * A long invoice continues on more pages instead of shrinking: pages break only between item rows, every page
+ * after the first repeats the table header, the totals/amount-in-words/signature block stays together on the
+ * last page, and "Page x / n" is printed when there is more than one page.
+ * The source marks its parts with data-pdf="thead" | "row" | "totals".
+ */
+function buildInvoicePdf(el: HTMLElement, canvas: HTMLCanvasElement): jsPDF {
+  const pdf = new jsPDF("p", "mm", "a4");
+  const pdfW = pdf.internal.pageSize.getWidth();
+  const pdfH = pdf.internal.pageSize.getHeight();
+  const MARGIN = 10;
+  const FOOTER = 6; // room for the page number, inside the margin box
+  const boxW = pdfW - 2 * MARGIN;
+
+  // Everything below is measured in canvas pixels
+  const k = canvas.width / el.offsetWidth;
+  const top0 = el.getBoundingClientRect().top;
+  const y = (node: Element, edge: "top" | "bottom") => Math.round((node.getBoundingClientRect()[edge] - top0) * k);
+  const mmToPx = canvas.width / boxW;
+
+  const thead = el.querySelector('[data-pdf="thead"]');
+  const rows = Array.from(el.querySelectorAll('[data-pdf="row"]'));
+  const totals = el.querySelector('[data-pdf="totals"]');
+
+  const addSlices = (slices: [number, number][], first: boolean) => {
+    const h = slices.reduce((sum, [a, b]) => sum + (b - a), 0);
+    const page = document.createElement("canvas");
+    page.width = canvas.width;
+    page.height = h;
+    const ctx = page.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, page.width, page.height);
+    let at = 0;
+    for (const [a, b] of slices) {
+      ctx.drawImage(canvas, 0, a, canvas.width, b - a, 0, at, canvas.width, b - a);
+      at += b - a;
+    }
+    if (!first) pdf.addPage();
+    // JPEG keeps the file small enough to send on WhatsApp (PNG made it ~7 MB)
+    pdf.addImage(page.toDataURL("image/jpeg", 0.92), "JPEG", MARGIN, MARGIN, boxW, h / mmToPx);
+  };
+
+  const fullH = (pdfH - 2 * MARGIN) * mmToPx;
+  if (canvas.height <= fullH || !thead || !totals || rows.length === 0) {
+    // Fits on one page (or the markers are missing): one page, shrunk only if it really has to be
+    const scale = Math.min(boxW / canvas.width, (pdfH - 2 * MARGIN) / canvas.height);
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", (pdfW - canvas.width * scale) / 2, MARGIN, canvas.width * scale, canvas.height * scale);
+    return pdf;
+  }
+
+  const pageH = (pdfH - 2 * MARGIN - FOOTER) * mmToPx;
+  const head: [number, number] = [y(thead, "top"), y(thead, "bottom")];
+  const headH = head[1] - head[0];
+  const end = canvas.height;
+  const closingH = end - y(totals, "top"); // totals + amount in words + signature, never split
+  const rowBottom = rows.map((r) => y(r, "bottom"));
+  const n = rows.length;
+  const rowTop = (i: number) => (i === 0 ? head[1] : rowBottom[i - 1]!);
+
+  // Index of the first row of each page; page 1 starts at the top of the letterhead
+  const starts = [0];
+  let lastStart = 0;
+  let pageTop = 0;
+  let room = pageH;
+  rowBottom.forEach((bottom, i) => {
+    if (bottom - pageTop > room && i > lastStart) {
+      starts.push(i);
+      lastStart = i;
+      pageTop = rowTop(i);
+      room = pageH - headH;
+    }
+  });
+  // The closing block doesn't fit under the last rows: it moves to a new page and takes the last
+  // two rows with it (fewer if the page would be left empty), so the totals never stand alone
+  if (rowBottom[n - 1]! - pageTop + closingH > room) {
+    const at = [n - 2, n - 1, n].find((i) => i > lastStart && i >= 0) ?? n;
+    starts.push(at);
+  }
+
+  const pages: [number, number][][] = starts.map((first, p) => {
+    const from = p === 0 ? 0 : rowTop(first);
+    const to = p === starts.length - 1 ? end : rowTop(starts[p + 1]!);
+    return p === 0 ? [[from, to]] : [head, [from, to]];
+  });
+
+  pages.forEach((p, i) => addSlices(p, i === 0));
+  pdf.setFontSize(8);
+  pdf.setTextColor(90);
+  for (let i = 1; i <= pages.length; i++) {
+    pdf.setPage(i);
+    pdf.text(`Page ${i} / ${pages.length}`, pdfW / 2, pdfH - MARGIN, { align: "center" });
+  }
+  return pdf;
+}
+
 export function InvoiceDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -113,18 +209,7 @@ export function InvoiceDetailsPage() {
       // JPEG keeps the file small enough to send on WhatsApp (PNG made it ~7 MB)
       const imgData = canvas.toDataURL("image/jpeg", 0.92);
       setPageImage(imgData);
-      const pdf = new jsPDF("p", "mm", "a4");
-      const pdfW = pdf.internal.pageSize.getWidth();
-      const pdfH = pdf.internal.pageSize.getHeight();
-      // 10 mm on every side: most printers can't print the outer 4-6 mm of the sheet
-      const MARGIN = 10;
-      const boxW = pdfW - 2 * MARGIN;
-      const boxH = pdfH - 2 * MARGIN;
-      // Fit to the printable box, shrinking a long invoice so it stays on one page
-      const scale = Math.min(boxW / canvas.width, boxH / canvas.height);
-      const w = canvas.width * scale;
-      const h = canvas.height * scale;
-      pdf.addImage(imgData, "JPEG", (pdfW - w) / 2, MARGIN, w, h);
+      const pdf = buildInvoicePdf(el, canvas);
       const blob = pdf.output("blob");
       url = URL.createObjectURL(blob);
       setPdfUrl(url);
@@ -241,7 +326,7 @@ export function InvoiceDetailsPage() {
             {inv.customer.city && <Text fontSize="10px">{inv.customer.city} {inv.customer.address ? `— ${inv.customer.address}` : ""}</Text>}
           </Box>
           <Table size="sm" variant="simple" border="1px solid black" style={{ borderCollapse: "collapse" }}>
-            <Thead>
+            <Thead data-pdf="thead">
               <Tr bg="gray.100">
                 <Th border="1px solid black" textAlign="center" fontSize="9px" color="black" w="40px">N°</Th>
                 <Th border="1px solid black" textAlign="center" fontSize="9px" color="black">Désignation</Th>
@@ -252,7 +337,7 @@ export function InvoiceDetailsPage() {
             </Thead>
             <Tbody>
               {inv.items.map((it, idx) => (
-                <Tr key={it.id}>
+                <Tr key={it.id} data-pdf="row">
                   <Td border="1px solid black" textAlign="center" fontSize="9px">{String(idx + 1).padStart(2, "0")}</Td>
                   <Td border="1px solid black" fontSize="9px" whiteSpace="pre-wrap">{it.description}</Td>
                   <Td border="1px solid black" textAlign="center" fontSize="9px">{String(it.quantity).padStart(2, "0")}</Td>
@@ -261,7 +346,7 @@ export function InvoiceDetailsPage() {
                 </Tr>
               ))}
               {Array.from({ length: Math.max(0, 3 - inv.items.length) }).map((_, i) => (
-                <Tr key={`empty-${i}`}>
+                <Tr key={`empty-${i}`} data-pdf="row">
                   <Td border="1px solid black" h="20px">&nbsp;</Td>
                   <Td border="1px solid black">&nbsp;</Td>
                   <Td border="1px solid black">&nbsp;</Td>
@@ -269,7 +354,7 @@ export function InvoiceDetailsPage() {
                   <Td border="1px solid black">&nbsp;</Td>
                 </Tr>
               ))}
-              <Tr bg="gray.100" fontWeight="bold">
+              <Tr bg="gray.100" fontWeight="bold" data-pdf="totals">
                 <Td border="1px solid black" colSpan={3}></Td>
                 <Td border="1px solid black" textAlign="center" fontSize="9px">Montant HT</Td>
                 <Td border="1px solid black" textAlign="right" fontSize="9px">{formatMoney(inv.subtotal)}</Td>
