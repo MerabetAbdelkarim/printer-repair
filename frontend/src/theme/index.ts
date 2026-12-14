@@ -29,6 +29,14 @@ export function getTheme(direction: "rtl" | "ltr") {
       body: direction === "rtl" ? "'Cairo', sans-serif" : "system-ui, sans-serif",
     },
     direction,
+    styles: {
+      global: {
+        // iPhone Safari zooms into any field whose text is under 16px and does not zoom back out
+        "@media (max-width: 767px)": {
+          "input, select, textarea": { fontSize: "16px !important" },
+        },
+      },
+    },
   });
 }
 

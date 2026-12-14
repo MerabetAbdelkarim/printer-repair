@@ -63,7 +63,8 @@ export function StatusMenu({ order, size = "md", onChanged, inDialog = false }: 
   // One pill shape for every status, editable or not, so a column of them lines up
   const c = scheme(order.status);
   const pill = {
-    h: size === "sm" ? "32px" : "38px",
+    // A bit taller on phones so the finger hits it; desktop rows keep the compact height
+    h: size === "sm" ? { base: "36px", md: "32px" } : "38px",
     minW: size === "sm" ? "136px" : "152px",
     px: 3,
     gap: 2,

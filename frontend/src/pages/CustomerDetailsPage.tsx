@@ -53,7 +53,8 @@ export function CustomerDetailsPage() {
                 size="sm"
                 variant="link"
                 colorScheme="brand"
-                mt={2}
+                minH="40px"
+                mt={1}
                 onClick={() => navigate(`/printers?customerId=${customer.id}`)}
               >
                 {t("printers.viewDetails")} →

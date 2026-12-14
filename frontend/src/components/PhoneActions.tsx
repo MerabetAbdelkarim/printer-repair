@@ -18,7 +18,7 @@ export function PhoneActions({ phone }: { phone: string | null | undefined }) {
 
   return (
     <HStack spacing={2} onClick={(e) => e.stopPropagation()}>
-      <Link href={`tel:${phone.replace(/\s/g, "")}`} fontWeight="medium" dir="ltr" color="brand.500">
+      <Link href={`tel:${phone.replace(/\s/g, "")}`} fontWeight="medium" dir="ltr" color="brand.500" display="inline-flex" alignItems="center" minH="40px">
         {phone}
       </Link>
       <IconButton

@@ -157,7 +157,8 @@ export function TableView({
                       </Text>
                     </Td>
                     <Td borderColor={borderColor} py={2.5} px={cellPx}>
-                      <Text fontSize="sm" noOfLines={1}>{order.customer.fullName}</Text>
+                      {/* The name wraps instead of being cut: on a narrow phone it is the one thing to read */}
+                      <Text fontSize="sm">{order.customer.fullName}</Text>
                       {/* Phones have no printer column, so the printer sits under the customer */}
                       <Text fontSize="xs" color={mutedFg} display={showBelow("md")}>
                         {printerName(order)}

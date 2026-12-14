@@ -105,6 +105,8 @@ export function PrinterDetailsPage() {
                               aria-label={t("repairOrders.view")}
                               icon={<FiChevronRight />}
                               size="xs"
+                              h={{ base: 10, md: 6 }}
+                              minW={{ base: 10, md: 6 }}
                               variant="ghost"
                               onClick={() => navigate(`/repair-orders/${order.id}`)}
                             />

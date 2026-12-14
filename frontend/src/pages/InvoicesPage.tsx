@@ -55,10 +55,21 @@ export function InvoicesPage() {
   });
 
   const columns: Column<Invoice>[] = [
-    { key: "number", label: t("invoices.table.number"), render: (inv) => <Text fontWeight="bold" fontSize="xs" whiteSpace="nowrap">{inv.invoiceNumber}</Text> },
+    // Phones show two columns only: the customer sits under the number, the status under the total
+    {
+      key: "number",
+      label: t("invoices.table.number"),
+      render: (inv) => (
+        <>
+          <Text fontWeight="bold" fontSize="xs" whiteSpace="nowrap">{inv.invoiceNumber}</Text>
+          <Text fontSize="sm" mt={1} display={{ base: "block", md: "none" }}>{inv.customer.fullName}</Text>
+        </>
+      ),
+    },
     {
       key: "customer",
       label: t("invoices.table.customer"),
+      hideOnMobile: true,
       render: (inv) => (
         <Text fontSize="xs">
           {inv.customer.fullName}{" "}
@@ -71,12 +82,17 @@ export function InvoicesPage() {
       key: "total",
       label: t("invoices.table.total"),
       render: (inv) => (
-        <Text fontSize="xs" fontWeight="bold" whiteSpace="nowrap">
-          {inv.total.toLocaleString("fr-DZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DA
-        </Text>
+        <>
+          <Text fontSize="xs" fontWeight="bold" whiteSpace="nowrap">
+            {inv.total.toLocaleString("fr-DZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DA
+          </Text>
+          <Badge mt={1} display={{ base: "inline-block", md: "none" }} colorScheme={statusColor[inv.status] || "gray"} fontSize="xs">
+            {t(`invoices.status.${inv.status}`)}
+          </Badge>
+        </>
       ),
     },
-    { key: "status", label: t("invoices.table.status"), render: (inv) => <Badge colorScheme={statusColor[inv.status] || "gray"} fontSize="xs">{t(`invoices.status.${inv.status}`)}</Badge> },
+    { key: "status", label: t("invoices.table.status"), hideOnMobile: true, render: (inv) => <Badge colorScheme={statusColor[inv.status] || "gray"} fontSize="xs">{t(`invoices.status.${inv.status}`)}</Badge> },
     {
       key: "actions",
       label: t("invoices.table.actions"),

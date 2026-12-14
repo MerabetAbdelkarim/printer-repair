@@ -244,7 +244,7 @@ export function QuickIntakePage() {
                   placeholder={byName ? t("intake.namePlaceholder") : t("intake.phonePlaceholder")}
                 />
               </InputGroup>
-              <Button size="sm" variant="link" alignSelf="flex-start" leftIcon={<FiSearch />} onClick={() => { setByName(!byName); setQuery(""); }}>
+              <Button size="sm" variant="link" minH="40px" alignSelf="flex-start" leftIcon={<FiSearch />} onClick={() => { setByName(!byName); setQuery(""); }}>
                 {byName ? t("intake.searchByPhone") : t("intake.searchByName")}
               </Button>
 
