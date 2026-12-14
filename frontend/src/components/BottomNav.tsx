@@ -39,6 +39,8 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
 
   const at = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   const onIntake = pathname === INTAKE_PATH;
+  // Pages reached through the "More" sheet (printers, invoices, settings...) light up "More", so the bar always shows where you are
+  const onMorePage = !onIntake && !BOTTOM_NAV_PATHS.some(at);
 
   /** Icon above label inside a soft capsule; the intake button uses the same box so all labels line up */
   const capsule = (icon: ReactNode, label: string, active: boolean) => (
@@ -191,7 +193,7 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
             label: t("nav.more"),
             icon: FiMenu,
             onClick: onOpenMore,
-            isActive: isMoreOpen,
+            isActive: isMoreOpen || onMorePage,
           },
         ])}
       </Flex>
