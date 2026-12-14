@@ -157,7 +157,24 @@ export function WorkersPage() {
         key: "fullName",
         label: t("workers.table.fullName"),
         sortable: true,
-        render: (u) => <Text fontWeight="medium">{u.fullName}</Text>,
+        render: (u) => (
+          <>
+            <HStack spacing={2}>
+              <Text fontWeight="medium">{u.fullName}</Text>
+              {/* Only admins get a badge: everyone else is a worker, so a role column said "worker" on every row */}
+              {u.role === Role.ADMIN && (
+                <Badge colorScheme="purple" variant="subtle">
+                  {t("role.admin")}
+                </Badge>
+              )}
+            </HStack>
+            {/* Phones have no username column: it is what the worker types to log in */}
+            <Text fontSize="xs" color="text.subtle" display={{ base: "block", md: "none" }}>
+              {/* Latin text kept left-to-right, but the line stays aligned under the name */}
+              <Box as="span" dir="ltr">{u.username}</Box>
+            </Text>
+          </>
+        ),
       },
       {
         key: "username",
@@ -165,17 +182,6 @@ export function WorkersPage() {
         sortable: true,
         hideOnMobile: true,
         render: (u) => <Text>{u.username}</Text>,
-      },
-      {
-        key: "role",
-        label: t("workers.table.role"),
-        sortable: false,
-        hideOnMobile: true,
-        render: (u) => (
-          <Badge colorScheme={u.role === Role.ADMIN ? "purple" : "blue"} variant="subtle">
-            {u.role === Role.ADMIN ? t("role.admin") : t("role.worker")}
-          </Badge>
-        ),
       },
       {
         key: "isActive",
@@ -191,18 +197,19 @@ export function WorkersPage() {
         key: "actions",
         label: t("workers.table.actions"),
         sortable: false,
-        width: { base: "48px", md: "200px" },
+        width: { base: "48px", md: "110px" },
         render: (u) => (
+          // Edit stays a button; the rest go in the "⋮" menu with their names, delete last and apart
           <RowActions
+            inline={1}
             actions={[
               { label: t("workers.edit"), icon: <FiEdit2 />, onClick: () => handleEdit(u) },
+              { label: t("workers.resetPassword"), icon: <FiLock />, onClick: () => setResetTarget(u) },
               {
                 label: u.isActive ? t("workers.disable") : t("workers.enable"),
                 icon: u.isActive ? <FiUserX /> : <FiUserCheck />,
-                colorScheme: u.isActive ? "orange" : "green",
                 onClick: () => toggleActiveMutation.mutate(u.id),
               },
-              { label: t("workers.resetPassword"), icon: <FiLock />, colorScheme: "yellow", onClick: () => setResetTarget(u) },
               ...(u.role !== Role.ADMIN
                 ? [{ label: t("workers.delete"), icon: <FiTrash2 />, colorScheme: "red", onClick: () => setDeleteTarget(u) }]
                 : []),

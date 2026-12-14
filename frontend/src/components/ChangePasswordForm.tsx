@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   VStack, Button, FormControl, FormLabel, Input, FormErrorMessage, Alert, AlertIcon,
-  InputGroup, InputLeftElement, IconButton,
+  InputGroup, InputLeftElement, IconButton, FormHelperText,
 } from "@chakra-ui/react";
 import { useForm, UseFormRegisterReturn } from "react-hook-form";
 import { FiEye, FiEyeOff } from "react-icons/fi";
@@ -24,9 +24,8 @@ const changePasswordSchema = z.object({
 type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 
 // Password input with its own show/hide toggle (same look as the login page)
-function PasswordInput({ registration, placeholder, autoComplete }: {
+function PasswordInput({ registration, autoComplete }: {
   registration: UseFormRegisterReturn;
-  placeholder: string;
   autoComplete: string;
 }) {
   const { t } = useTranslation();
@@ -38,7 +37,6 @@ function PasswordInput({ registration, placeholder, autoComplete }: {
         {...registration}
         type={visible ? "text" : "password"}
         autoComplete={autoComplete}
-        placeholder={placeholder}
       />
       <InputLeftElement>
         <IconButton
@@ -56,10 +54,9 @@ function PasswordInput({ registration, placeholder, autoComplete }: {
 
 interface ChangePasswordFormProps {
   onSuccess?: () => void;
-  submitFullWidth?: boolean;
 }
 
-export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswordFormProps) {
+export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
   const { t } = useTranslation();
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -118,7 +115,6 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
             <PasswordInput
               registration={register("currentPassword")}
               autoComplete="current-password"
-              placeholder={t("settings.currentPasswordPlaceholder")}
             />
             <FormErrorMessage>{t(errors.currentPassword?.message ?? "")}</FormErrorMessage>
           </FormControl>
@@ -128,9 +124,12 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
             <PasswordInput
               registration={register("newPassword")}
               autoComplete="new-password"
-              placeholder={t("settings.newPasswordPlaceholder")}
             />
-            <FormErrorMessage>{t(errors.newPassword?.message ?? "")}</FormErrorMessage>
+            {errors.newPassword ? (
+              <FormErrorMessage>{t(errors.newPassword.message ?? "")}</FormErrorMessage>
+            ) : (
+              <FormHelperText color="text.subtle">{t("settings.passwordRule")}</FormHelperText>
+            )}
           </FormControl>
 
           <FormControl isInvalid={!!errors.confirmPassword}>
@@ -138,7 +137,6 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
             <PasswordInput
               registration={register("confirmPassword")}
               autoComplete="new-password"
-              placeholder={t("settings.confirmPasswordPlaceholder")}
             />
             <FormErrorMessage>{t(errors.confirmPassword?.message ?? "")}</FormErrorMessage>
           </FormControl>
@@ -147,7 +145,8 @@ export function ChangePasswordForm({ onSuccess, submitFullWidth }: ChangePasswor
             type="submit"
             colorScheme="brand"
             isLoading={mutation.isPending}
-            alignSelf={submitFullWidth ? "stretch" : "flex-start"}
+            w="full"
+            mt={2}
           >
             {t("settings.changePassword")}
           </Button>

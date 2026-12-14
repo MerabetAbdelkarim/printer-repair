@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   Table,
   Thead,
@@ -109,6 +109,20 @@ export function DataTable<T>({
 
   const colCount = columns.length;
 
+  // A paged table keeps the height of a full page, so it doesn't shrink on a last page with fewer rows
+  // (the pagination bar stays in place). Measured from the rows on screen: header + average row x page size.
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [fullPageHeight, setFullPageHeight] = useState<number | undefined>(undefined);
+  const pageSize = pagination?.limit ?? 10;
+  const isPaged = !!pagination && (pagination.totalPages ?? 1) > 1;
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!isPaged || !table || isLoading || data.length === 0) return setFullPageHeight(undefined);
+    const head = table.tHead?.offsetHeight ?? 0;
+    const body = table.tBodies[0]?.offsetHeight ?? 0;
+    setFullPageHeight(Math.round(head + (body / data.length) * pageSize));
+  }, [isPaged, isLoading, data, pageSize]);
+
   return (
     <Flex
       direction="column"
@@ -119,9 +133,11 @@ export function DataTable<T>({
       borderColor={borderColor}
       overflow="hidden"
     >
-      <Box overflowX="auto" flex="1" maxH={{ base: "none", md: "500px" }}>
-        <Box maxH="inherit" overflowY="auto">
-          <Table variant="simple" size="sm">
+      {/* No fixed height: a page holds at most one page of rows, so the page scrolls instead of a box inside it
+          (the inner scrollbars cut the last row off) */}
+      <Box overflowX="auto" flex="1" minH={fullPageHeight ? `${fullPageHeight}px` : undefined}>
+        <Box>
+          <Table ref={tableRef} variant="simple" size="sm">
             <Thead
               bg={headerBg}
               position="sticky"

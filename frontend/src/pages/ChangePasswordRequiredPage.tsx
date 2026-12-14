@@ -47,7 +47,7 @@ export function ChangePasswordRequiredPage() {
           </Alert>
 
           <Box>
-            <ChangePasswordForm onSuccess={handleSuccess} submitFullWidth />
+            <ChangePasswordForm onSuccess={handleSuccess} />
           </Box>
 
           <Button variant="ghost" size="sm" onClick={() => { logout(); navigate("/login", { replace: true }); }}>

@@ -96,11 +96,8 @@
   "notFound.goHome": "Go to Dashboard",
   "settings.title": "Settings",
   "settings.currentPasswordLabel": "Current Password",
-  "settings.currentPasswordPlaceholder": "Enter current password",
   "settings.newPasswordLabel": "New Password",
-  "settings.newPasswordPlaceholder": "Enter new password",
   "settings.confirmPasswordLabel": "Confirm New Password",
-  "settings.confirmPasswordPlaceholder": "Confirm new password",
   "settings.changePassword": "Change Password",
   "settings.passwordChanged": "Password changed successfully",
   "unauthorized.title": "Access Denied",
@@ -562,5 +559,12 @@
   "repairOrders.table.printer": "Printer",
   "invoices.downloadPdf": "Download PDF",
   "printers.openOrder": "View order",
-  "repairOrders.openPrinter": "View printer"
+  "repairOrders.openPrinter": "View printer",
+  "settings.subtitle": "App preferences and account management",
+  "settings.passwordRule": "At least 6 characters",
+  "settings.changePasswordHint": "After the change, use the new password to sign in",
+  "settings.tipsTitle": "Tips for a strong password",
+  "settings.tip1": "Mix letters and numbers",
+  "settings.tip2": "Don't use your name or phone number",
+  "settings.tip3": "Don't share it with anyone, even coworkers"
 }

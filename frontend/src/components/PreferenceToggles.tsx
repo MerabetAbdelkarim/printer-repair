@@ -87,6 +87,19 @@ export function PreferenceBar({ inDialog = false }: { inDialog?: boolean }) {
 }
 
 /** Settings page: each preference as a card with a title, a short hint and its control */
+/** Card look shared by every row of the settings page (same border, lift and height as the app's other cards) */
+export const SETTINGS_ROW = {
+  px: 4,
+  py: 3,
+  minH: "68px",
+  bg: "white",
+  borderWidth: "1px",
+  borderColor: "gray.200",
+  borderRadius: "xl",
+  boxShadow: "card",
+  _dark: { bg: "gray.800", borderColor: "gray.700", boxShadow: "none" },
+} as const;
+
 export function PreferenceRows() {
   const { t } = useTranslation();
   const rows = [
@@ -96,11 +109,11 @@ export function PreferenceRows() {
   return (
     <>
       {rows.map((r) => (
-        <Flex key={r.title} align="center" gap={3} px={4} py={3} borderWidth="1px" borderRadius="lg" _dark={{ borderColor: "gray.700" }}>
+        <Flex key={r.title} align="center" gap={3} {...SETTINGS_ROW}>
           <Icon as={r.icon} boxSize={5} color="brand.500" flexShrink={0} />
           <Box flex={1} minW={0}>
             <Text fontWeight="medium">{r.title}</Text>
-            <Text fontSize="sm" color="gray.500">{r.hint}</Text>
+            <Text fontSize="sm" color="text.subtle">{r.hint}</Text>
           </Box>
           {r.control}
         </Flex>

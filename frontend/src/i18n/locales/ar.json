@@ -96,11 +96,8 @@
   "notFound.goHome": "الذهاب إلى لوحة التحكم",
   "settings.title": "الإعدادات",
   "settings.currentPasswordLabel": "كلمة المرور الحالية",
-  "settings.currentPasswordPlaceholder": "أدخل كلمة المرور الحالية",
   "settings.newPasswordLabel": "كلمة المرور الجديدة",
-  "settings.newPasswordPlaceholder": "أدخل كلمة المرور الجديدة",
   "settings.confirmPasswordLabel": "تأكيد كلمة المرور الجديدة",
-  "settings.confirmPasswordPlaceholder": "تأكيد كلمة المرور الجديدة",
   "settings.changePassword": "تغيير كلمة المرور",
   "settings.passwordChanged": "تم تغيير كلمة المرور بنجاح",
   "unauthorized.title": "الوصول مرفوض",
@@ -562,5 +559,12 @@
   "repairOrders.table.printer": "الطابعة",
   "invoices.downloadPdf": "تحميل PDF",
   "printers.openOrder": "عرض الأمر",
-  "repairOrders.openPrinter": "عرض الطابعة"
+  "repairOrders.openPrinter": "عرض الطابعة",
+  "settings.subtitle": "تفضيلات التطبيق وإدارة الحساب",
+  "settings.passwordRule": "6 أحرف على الأقل",
+  "settings.changePasswordHint": "بعد التغيير استعمل كلمة المرور الجديدة عند الدخول",
+  "settings.tipsTitle": "نصائح لكلمة مرور قوية",
+  "settings.tip1": "اجمع بين الحروف والأرقام",
+  "settings.tip2": "لا تستعمل اسمك أو رقم هاتفك",
+  "settings.tip3": "لا تشاركها مع أحد، حتى زملاء العمل"
 }
