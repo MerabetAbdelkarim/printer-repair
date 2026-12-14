@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Box, Text, HStack, Button, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Select, Badge, useToast, useMediaQuery } from "@chakra-ui/react";
+import { Box, Text, HStack, Stack, Button, Table, Thead, Tbody, Tr, Th, Td, Flex, Spinner, Select, Badge, useToast, useMediaQuery } from "@chakra-ui/react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FiArrowRight, FiDownload } from "react-icons/fi";
@@ -76,7 +76,7 @@ function formatMoney(v: number): string {
  * last page, and "Page x / n" is printed when there is more than one page.
  * The source marks its parts with data-pdf="thead" | "row" | "totals".
  */
-function buildInvoicePdf(el: HTMLElement, canvas: HTMLCanvasElement): jsPDF {
+function buildInvoicePdf(el: HTMLElement, canvas: HTMLCanvasElement): { pdf: jsPDF; previews: string[] } {
   const pdf = new jsPDF("p", "mm", "a4");
   const pdfW = pdf.internal.pageSize.getWidth();
   const pdfH = pdf.internal.pageSize.getHeight();
@@ -90,11 +90,30 @@ function buildInvoicePdf(el: HTMLElement, canvas: HTMLCanvasElement): jsPDF {
   const y = (node: Element, edge: "top" | "bottom") => Math.round((node.getBoundingClientRect()[edge] - top0) * k);
   const mmToPx = canvas.width / boxW;
 
+  // Phone preview: each page drawn as a whole A4 sheet (margins and page number included), so it looks like the PDF
+  const previews: string[] = [];
+  const addPreview = (content: HTMLCanvasElement, x: number, w: number, h: number, label: string | null) => {
+    const sheet = document.createElement("canvas");
+    sheet.width = Math.round(pdfW * mmToPx);
+    sheet.height = Math.round(pdfH * mmToPx);
+    const ctx = sheet.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, sheet.width, sheet.height);
+    ctx.drawImage(content, x * mmToPx, MARGIN * mmToPx, w * mmToPx, h * mmToPx);
+    if (label) {
+      ctx.fillStyle = "#5a5a5a";
+      ctx.font = `${Math.round(2.8 * mmToPx)}px Helvetica, Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(label, (pdfW / 2) * mmToPx, (pdfH - MARGIN) * mmToPx);
+    }
+    previews.push(sheet.toDataURL("image/jpeg", 0.85));
+  };
+
   const thead = el.querySelector('[data-pdf="thead"]');
   const rows = Array.from(el.querySelectorAll('[data-pdf="row"]'));
   const totals = el.querySelector('[data-pdf="totals"]');
 
-  const addSlices = (slices: [number, number][], first: boolean) => {
+  const addSlices = (slices: [number, number][], index: number, count: number) => {
     const h = slices.reduce((sum, [a, b]) => sum + (b - a), 0);
     const page = document.createElement("canvas");
     page.width = canvas.width;
@@ -107,17 +126,20 @@ function buildInvoicePdf(el: HTMLElement, canvas: HTMLCanvasElement): jsPDF {
       ctx.drawImage(canvas, 0, a, canvas.width, b - a, 0, at, canvas.width, b - a);
       at += b - a;
     }
-    if (!first) pdf.addPage();
+    if (index > 0) pdf.addPage();
     // JPEG keeps the file small enough to send on WhatsApp (PNG made it ~7 MB)
     pdf.addImage(page.toDataURL("image/jpeg", 0.92), "JPEG", MARGIN, MARGIN, boxW, h / mmToPx);
+    addPreview(page, MARGIN, boxW, h / mmToPx, `Page ${index + 1} / ${count}`);
   };
 
   const fullH = (pdfH - 2 * MARGIN) * mmToPx;
   if (canvas.height <= fullH || !thead || !totals || rows.length === 0) {
     // Fits on one page (or the markers are missing): one page, shrunk only if it really has to be
     const scale = Math.min(boxW / canvas.width, (pdfH - 2 * MARGIN) / canvas.height);
-    pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", (pdfW - canvas.width * scale) / 2, MARGIN, canvas.width * scale, canvas.height * scale);
-    return pdf;
+    const x = (pdfW - canvas.width * scale) / 2;
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", x, MARGIN, canvas.width * scale, canvas.height * scale);
+    addPreview(canvas, x, canvas.width * scale, canvas.height * scale, null);
+    return { pdf, previews };
   }
 
   const pageH = (pdfH - 2 * MARGIN - FOOTER) * mmToPx;
@@ -155,14 +177,14 @@ function buildInvoicePdf(el: HTMLElement, canvas: HTMLCanvasElement): jsPDF {
     return p === 0 ? [[from, to]] : [head, [from, to]];
   });
 
-  pages.forEach((p, i) => addSlices(p, i === 0));
+  pages.forEach((p, i) => addSlices(p, i, pages.length));
   pdf.setFontSize(8);
   pdf.setTextColor(90);
   for (let i = 1; i <= pages.length; i++) {
     pdf.setPage(i);
     pdf.text(`Page ${i} / ${pages.length}`, pdfW / 2, pdfH - MARGIN, { align: "center" });
   }
-  return pdf;
+  return { pdf, previews };
 }
 
 export function InvoiceDetailsPage() {
@@ -174,7 +196,7 @@ export function InvoiceDetailsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === Role.ADMIN;
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
-  const [pageImage, setPageImage] = useState<string | null>(null);
+  const [pageImages, setPageImages] = useState<string[]>([]);
   // Small screens, and browsers that can't show a PDF inside the page (Chrome on Android...), get the invoice as an
   // image plus a download button; the built-in PDF viewer's toolbar is too cramped on a phone anyway
   const [isSmallScreen] = useMediaQuery("(max-width: 767px)", { ssr: false });
@@ -206,10 +228,8 @@ export function InvoiceDetailsPage() {
       const el = document.getElementById("invoice-print-source");
       if (!el) return;
       const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-      // JPEG keeps the file small enough to send on WhatsApp (PNG made it ~7 MB)
-      const imgData = canvas.toDataURL("image/jpeg", 0.92);
-      setPageImage(imgData);
-      const pdf = buildInvoicePdf(el, canvas);
+      const { pdf, previews } = buildInvoicePdf(el, canvas);
+      setPageImages(previews);
       const blob = pdf.output("blob");
       url = URL.createObjectURL(blob);
       setPdfUrl(url);
@@ -281,9 +301,22 @@ export function InvoiceDetailsPage() {
         ) : canEmbedPdf ? (
           <iframe src={pdfUrl} title="Facture PDF" style={{ width: "100%", height: "calc(100vh - 80px)", border: "none", display: "block" }} />
         ) : (
-          <Box p={3}>
-            <Box as="img" src={pageImage ?? undefined} alt={`Facture ${inv.invoiceNumber}`} w="full" maxW="800px" mx="auto" display="block" bg="white" boxShadow="lg" />
-          </Box>
+          <Stack p={3} spacing={3}>
+            {pageImages.map((src, i) => (
+              <Box
+                key={i}
+                as="img"
+                src={src}
+                alt={`Facture ${inv.invoiceNumber} - page ${i + 1}`}
+                w="full"
+                maxW="800px"
+                mx="auto"
+                display="block"
+                bg="white"
+                boxShadow="lg"
+              />
+            ))}
+          </Stack>
         )}
       </Box>
 
