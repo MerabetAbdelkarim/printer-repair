@@ -23,6 +23,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { FiEye, FiEyeOff, FiGlobe } from "react-icons/fi";
+import { BrandLogo } from "../components/BrandLogo";
 import { useTranslation } from "react-i18next";
 
 const createLoginSchema = (t: (key: string) => string) =>
@@ -91,8 +92,8 @@ export function LoginPage() {
       centerContent
       justifyContent="center"
       py={4}
-      // 100vh on a phone counts the hidden address bar too, so the page scrolled; dvh is the height actually visible
-      sx={{ minHeight: "100vh", "@supports (min-height: 100dvh)": { minHeight: "100dvh" } }}
+      // 100vh on a phone counts the hidden address bar too, so the page scrolled. svh = the visible height with the bar shown; unlike dvh it does not change while scrolling (dvh made the bars jitter)
+      sx={{ minHeight: "100vh", "@supports (min-height: 100svh)": { minHeight: "100svh" } }}
     >
       <Box
         w="full"
@@ -117,10 +118,8 @@ export function LoginPage() {
           </Flex>
 
           <VStack spacing={1}>
-            <Text fontSize="2xl" fontWeight="bold" color="brand.500">
-              {t("login.title")}
-            </Text>
-            <Text fontSize="sm" color="gray.500">
+            <BrandLogo h={{ base: "60px", md: "68px" }} mb={2} />
+            <Text fontSize="sm" color="text.muted">
               {t("login.subtitle")}
             </Text>
           </VStack>

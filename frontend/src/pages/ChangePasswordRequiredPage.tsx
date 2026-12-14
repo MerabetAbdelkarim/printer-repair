@@ -21,7 +21,7 @@ export function ChangePasswordRequiredPage() {
   };
 
   return (
-    <Container maxW="sm" centerContent justifyContent="center" py={4} sx={{ minHeight: "100vh", "@supports (min-height: 100dvh)": { minHeight: "100dvh" } }}>
+    <Container maxW="sm" centerContent justifyContent="center" py={4} sx={{ minHeight: "100vh", "@supports (min-height: 100svh)": { minHeight: "100svh" } }}>
       <Box
         w="full"
         p={8}

@@ -8,12 +8,12 @@ export default defineConfig({
     VitePWA({
       // A new version waits for the user to click "Reload" (PwaUpdatePrompt), so a half-filled form is never lost
       registerType: "prompt",
-      // Icons and <link> tags come from public/logo.svg via pwa-assets.config.ts
+      // Icons and <link> tags come from public/icon-source.png via pwa-assets.config.ts
       pwaAssets: { config: true, overrideManifestIcons: true },
       manifest: {
         id: "/",
-        name: "نظام إدارة صيانة الطابعات",
-        short_name: "صيانة الطابعات",
+        name: "PrintFix - صيانة الطابعات",
+        short_name: "PrintFix",
         description: "إدارة أوامر صيانة الطابعات والعملاء والفواتير",
         lang: "ar",
         dir: "rtl",

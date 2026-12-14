@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { InstallAppButton } from "../pwa/InstallAppButton";
 import { PreferenceBar } from "./PreferenceToggles";
 import { ConfirmDialog } from "./ui";
+import { BrandLogo } from "./BrandLogo";
 
 export const SIDEBAR_WIDTH = "260px";
 
@@ -41,9 +42,7 @@ export function SidebarContent({ onNavigate, hidePaths = [], variant = "sidebar"
   return (
     <Flex direction="column" h="full" p={4}>
       <Flex align="center" justify="space-between" mb={{ base: 4, lg: 8 }} px={2}>
-        <Text fontSize="xl" fontWeight="bold" color="brand.500">
-          {t("login.title")}
-        </Text>
+        <BrandLogo h="44px" />
       </Flex>
 
       <VStack spacing={1} align="stretch" flex={1}>
@@ -211,7 +210,6 @@ export function Sidebar() {
 }
 
 export function MobileTopBar() {
-  const { t } = useTranslation();
   const { colorMode } = useColorMode();
   return (
     <Flex
@@ -227,9 +225,7 @@ export function MobileTopBar() {
       borderBottom="1px"
       borderColor={colorMode === "dark" ? "gray.700" : "gray.200"}
     >
-      <Text fontSize="lg" fontWeight="bold" color="brand.500">
-        {t("login.title")}
-      </Text>
+      <BrandLogo h="34px" />
     </Flex>
   );
 }

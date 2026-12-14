@@ -7,7 +7,7 @@ export function NotFoundPage() {
   const navigate = useNavigate();
 
   return (
-    <Center sx={{ minHeight: "100vh", "@supports (min-height: 100dvh)": { minHeight: "100dvh" } }}>
+    <Center sx={{ minHeight: "100vh", "@supports (min-height: 100svh)": { minHeight: "100svh" } }}>
       <VStack spacing={4}>
         <Text fontSize="6xl" fontWeight="bold" color="brand.500">404</Text>
         <Text fontSize="xl" fontWeight="medium">{t("notFound.title")}</Text>
