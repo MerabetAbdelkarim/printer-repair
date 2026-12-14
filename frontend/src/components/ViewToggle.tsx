@@ -24,7 +24,8 @@ export function ViewToggle({ value, onChange }: ViewToggleProps) {
   const borderColor = colorMode === "dark" ? "gray.600" : "gray.200";
 
   return (
-    <ButtonGroup size="sm" isAttached variant="outline" borderColor={borderColor}>
+    // Same 40px height as the other header buttons
+    <ButtonGroup size="md" isAttached variant="outline" borderColor={borderColor}>
       <Button
         bg={value === "board" ? activeBg : inactiveBg}
         onClick={() => onChange("board")}

@@ -4,9 +4,8 @@ import { keyframes } from "@emotion/react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { onConnectionRestored, useConnectionStatus } from "./connectionStatus";
-import { BOTTOM_NAV_SPACE } from "../components/BottomNav";
 
-export const CONNECTION_BANNER_HEIGHT = "6px";
+const CONNECTION_BANNER_HEIGHT = "4px";
 
 // Moving highlight on the orange strip: the app is still trying to reach the server
 const shimmer = keyframes`
@@ -15,7 +14,7 @@ const shimmer = keyframes`
 `;
 
 /**
- * Thin colored strip at the bottom of every page (login included), no text:
+ * Thin colored strip along the top edge of every page (login included), no text:
  * red = no internet, orange (animated) = server not answering yet, green = connected again (3 s).
  * The status is still announced to screen readers through aria-label.
  */
@@ -42,8 +41,8 @@ export function ConnectionBanner() {
       title={look.label}
       position="fixed"
       insetInline={0}
-      // Right above the bottom navigation bar on phones (0 on desktop and on the login page)
-      bottom={BOTTOM_NAV_SPACE}
+      // Top edge of the screen, below the phone's notch: at the bottom it ran through the intake button
+      top="env(safe-area-inset-top, 0px)"
       zIndex="banner"
       h={CONNECTION_BANNER_HEIGHT}
       bg={look.bg}

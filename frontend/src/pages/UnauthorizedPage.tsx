@@ -7,7 +7,7 @@ export function UnauthorizedPage() {
   const navigate = useNavigate();
 
   return (
-    <Center h="100vh">
+    <Center sx={{ minHeight: "100vh", "@supports (min-height: 100dvh)": { minHeight: "100dvh" } }}>
       <VStack spacing={4}>
         <Text fontSize="6xl" fontWeight="bold" color="brand.500">403</Text>
         <Text fontSize="xl" fontWeight="medium">{t("unauthorized.title")}</Text>

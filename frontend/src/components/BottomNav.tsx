@@ -1,5 +1,6 @@
 import { Box, Flex, Text, useColorMode } from "@chakra-ui/react";
 import { Global } from "@emotion/react";
+import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
 import { FiBookOpen, FiHome, FiMenu, FiPlus, FiTool } from "react-icons/fi";
 import { Link as RouterLink, useLocation } from "react-router-dom";
@@ -31,10 +32,32 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
   const { pathname } = useLocation();
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
+  // Calm grey for idle items, saturated brand blue for the open page (bottom-bar design spec)
   const muted = isDark ? "gray.400" : "gray.500";
+  const activeFg = isDark ? "brand.400" : "brand.500";
+  const activeBg = isDark ? "#0B2C4D" : "#E0F2FE";
 
   const at = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   const onIntake = pathname === INTAKE_PATH;
+
+  /** Icon above label inside a soft capsule; the intake button uses the same box so all labels line up */
+  const capsule = (icon: ReactNode, label: string, active: boolean) => (
+    <Flex
+      direction="column"
+      align="center"
+      gap="2px"
+      px={3}
+      py="4px"
+      borderRadius="xl"
+      bg={active ? activeBg : "transparent"}
+      transition="background 0.15s"
+    >
+      {icon}
+      <Text fontSize="11px" lineHeight="short" noOfLines={1}>
+        {label}
+      </Text>
+    </Flex>
+  );
 
   const side = (items: Item[]) =>
     items.map((item) => (
@@ -43,21 +66,29 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
         as={item.to ? RouterLink : "button"}
         {...(item.to ? { to: item.to } : { type: "button", onClick: item.onClick })}
         aria-current={item.isActive ? "page" : undefined}
+        position="relative"
         flex={1}
-        direction="column"
         align="center"
         justify="center"
-        gap={0.5}
         h="full"
-        color={item.isActive ? "brand.500" : muted}
-        fontWeight={item.isActive ? "bold" : "medium"}
-        _active={{ bg: isDark ? "gray.800" : "gray.50" }}
+        color={item.isActive ? activeFg : muted}
+        fontWeight={item.isActive ? "semibold" : "medium"}
         sx={{ WebkitTapHighlightColor: "transparent" }}
       >
-        <item.icon size={22} />
-        <Text fontSize="11px" lineHeight="short" noOfLines={1}>
-          {item.label}
-        </Text>
+        {/* Short bar on the top edge: "you are here" at a glance */}
+        {item.isActive && (
+          <Box
+            position="absolute"
+            top={0}
+            left="50%"
+            transform="translateX(-50%)"
+            w="36px"
+            h="3px"
+            borderBottomRadius="full"
+            bg={activeFg}
+          />
+        )}
+        {capsule(<item.icon size={22} />, item.label, item.isActive)}
       </Flex>
     ));
 
@@ -67,7 +98,9 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
       <Global
         styles={{
           "@media (max-width: 991.98px)": {
-            ":root": { "--app-bottom-nav": `calc(${BOTTOM_NAV_HEIGHT} + env(safe-area-inset-bottom, 0px))` },
+            ":root": {
+              "--app-bottom-nav": `calc(${BOTTOM_NAV_HEIGHT} + env(safe-area-inset-bottom, 0px))`,
+            },
           },
         }}
       />
@@ -88,8 +121,18 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
         align="stretch"
       >
         {side([
-          { label: t("nav.home"), icon: FiHome, to: "/dashboard", isActive: at("/dashboard") },
-          { label: t("nav.orders"), icon: FiTool, to: "/repair-orders", isActive: at("/repair-orders") && !onIntake },
+          {
+            label: t("nav.home"),
+            icon: FiHome,
+            to: "/dashboard",
+            isActive: at("/dashboard"),
+          },
+          {
+            label: t("nav.orders"),
+            icon: FiTool,
+            to: "/repair-orders",
+            isActive: at("/repair-orders") && !onIntake,
+          },
         ])}
 
         {/* Same column layout as the other items so its label lines up with theirs; only the round button rises above the bar */}
@@ -99,47 +142,57 @@ export function BottomNav({ onOpenMore, isMoreOpen }: { onOpenMore: () => void; 
           aria-label={t("nav.intake")}
           aria-current={onIntake ? "page" : undefined}
           flex={1}
-          direction="column"
           align="center"
           justify="center"
-          gap={0.5}
           h="full"
-          color={onIntake ? "brand.500" : muted}
+          color={onIntake ? (isDark ? "accent.400" : "accent.600") : muted}
           fontWeight={onIntake ? "bold" : "medium"}
           role="group"
           sx={{ WebkitTapHighlightColor: "transparent" }}
         >
-          <Box position="relative" w="22px" h="22px">
-            <Box
-              position="absolute"
-              left="50%"
-              bottom="3px"
-              transform="translateX(-50%)"
-              w="52px"
-              h="52px"
-              borderRadius="full"
-              bg="brand.500"
-              color="white"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              boxShadow="0 4px 12px rgba(79,70,229,0.45)"
-              borderWidth="4px"
-              borderColor={isDark ? "gray.900" : "white"}
-              transition="transform 0.1s"
-              _groupActive={{ transform: "translateX(-50%) scale(0.95)" }}
-            >
-              <FiPlus size={26} />
-            </Box>
-          </Box>
-          <Text fontSize="11px" lineHeight="short" noOfLines={1}>
-            {t("nav.intake")}
-          </Text>
+          {capsule(
+            <Box position="relative" w="22px" h="22px">
+              <Box
+                position="absolute"
+                left="50%"
+                bottom="3px"
+                transform="translateX(-50%)"
+                w="52px"
+                h="52px"
+                borderRadius="full"
+                // Orange of the brand kit: the shop's main action stands out from the blue navigation
+                bg={isDark ? "accent.400" : "accent.500"}
+                color="white"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                boxShadow="0 4px 12px rgba(245,130,32,0.45)"
+                borderWidth="4px"
+                borderColor={isDark ? "gray.900" : "white"}
+                transition="transform 0.1s"
+                _groupActive={{ transform: "translateX(-50%) scale(0.95)" }}
+              >
+                <FiPlus size={26} />
+              </Box>
+            </Box>,
+            t("nav.intake"),
+            false,
+          )}
         </Flex>
 
         {side([
-          { label: t("nav.customers"), icon: FiBookOpen, to: "/customers", isActive: at("/customers") },
-          { label: t("nav.more"), icon: FiMenu, onClick: onOpenMore, isActive: isMoreOpen },
+          {
+            label: t("nav.customers"),
+            icon: FiBookOpen,
+            to: "/customers",
+            isActive: at("/customers"),
+          },
+          {
+            label: t("nav.more"),
+            icon: FiMenu,
+            onClick: onOpenMore,
+            isActive: isMoreOpen,
+          },
         ])}
       </Flex>
     </>

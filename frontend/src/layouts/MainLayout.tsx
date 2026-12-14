@@ -40,7 +40,8 @@ export function MainLayout() {
         p={{ base: 4, md: 6, lg: 8 }}
         // Keep the end of every page clear of the bottom bar on phones
         pb={{ base: `calc(${BOTTOM_NAV_SPACE} + 16px)`, md: `calc(${BOTTOM_NAV_SPACE} + 24px)`, lg: 8 }}
-        minH="100vh"
+        // Visible screen height (dvh): 100vh also counts the phone address bar and made short pages scroll
+        sx={{ minHeight: "100vh", "@supports (min-height: 100dvh)": { minHeight: "100dvh" } }}
         minW={0}
       >
         <OfflineNotice />

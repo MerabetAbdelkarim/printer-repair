@@ -132,6 +132,9 @@ export function Pagination({
               onClick={() => onChange(p as number)}
               tabIndex={0}
               isDisabled={p === page}
+              // The current page is disabled (nothing to do) but must stay fully coloured, not faded
+              _disabled={{ opacity: 1, cursor: "default" }}
+              aria-current={p === page ? "page" : undefined}
               display={{ base: "none", md: "inline-flex" }}
             >
               {p}

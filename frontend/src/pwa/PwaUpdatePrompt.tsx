@@ -2,8 +2,6 @@ import { Box, Button, HStack, Text, useColorModeValue } from "@chakra-ui/react";
 import { FiRefreshCw } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { useConnectionStatus } from "../connection/connectionStatus";
-import { CONNECTION_BANNER_HEIGHT } from "../connection/ConnectionBanner";
 import { BOTTOM_NAV_SPACE } from "../components/BottomNav";
 
 // Installed apps stay open for days: check for a new deployment every hour, not only on reload
@@ -18,7 +16,6 @@ export function PwaUpdatePrompt() {
   const bg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.600");
   // Sit above the connection banner when it is visible
-  const bannerVisible = useConnectionStatus().status !== "online";
 
   const {
     needRefresh: [needRefresh, setNeedRefresh],
@@ -39,8 +36,8 @@ export function PwaUpdatePrompt() {
       role="status"
       position="fixed"
       zIndex="toast"
-      // Above the connection strip and the phone's bottom bar (the bar already includes the home-indicator area)
-      bottom={`calc(16px + ${bannerVisible ? CONNECTION_BANNER_HEIGHT : "0px"} + max(${BOTTOM_NAV_SPACE}, env(safe-area-inset-bottom, 0px)))`}
+      // Above the phone's bottom bar (the bar already includes the home-indicator area)
+      bottom={`calc(16px + max(${BOTTOM_NAV_SPACE}, env(safe-area-inset-bottom, 0px)))`}
       insetInlineEnd={4}
       insetInlineStart={{ base: 4, sm: "auto" }}
       maxW={{ sm: "sm" }}

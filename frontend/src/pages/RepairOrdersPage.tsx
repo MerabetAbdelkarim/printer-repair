@@ -171,7 +171,7 @@ export function RepairOrdersPage() {
               {isMobile ? (
                 <IconButton aria-label={t("repairOrders.refresh")} icon={<FiRefreshCw />} variant="ghost" onClick={handleRefresh} />
               ) : (
-                <Button leftIcon={<FiRefreshCw />} variant="ghost" size="sm" onClick={handleRefresh}>
+                <Button leftIcon={<FiRefreshCw />} variant="ghost" onClick={handleRefresh}>
                   {t("repairOrders.refresh")}
                 </Button>
               )}

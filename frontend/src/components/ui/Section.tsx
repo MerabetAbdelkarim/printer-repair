@@ -10,7 +10,7 @@ interface SectionProps {
 export function Section({ title, children, ...rest }: SectionProps) {
   const { colorMode } = useColorMode();
   const bgColor = colorMode === "dark" ? "gray.800" : "white";
-  const borderColor = colorMode === "dark" ? "gray.700" : "gray.100";
+  const borderColor = colorMode === "dark" ? "gray.700" : "gray.200";
 
   return (
     <Box
@@ -18,6 +18,7 @@ export function Section({ title, children, ...rest }: SectionProps) {
       borderRadius="xl"
       borderWidth="1px"
       borderColor={borderColor}
+      boxShadow={colorMode === "dark" ? "none" : "card"}
       p={6}
       {...rest}
     >

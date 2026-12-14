@@ -50,12 +50,13 @@ function StatCard({
     <Box
       bg="white"
       borderWidth="1px"
-      borderColor="gray.100"
+      borderColor="gray.200"
+      boxShadow="card"
       borderRadius="xl"
       p={{ base: 3.5, sm: 5 }}
       position="relative"
       overflow="hidden"
-      _dark={{ bg: "gray.800", borderColor: "gray.700" }}
+      _dark={{ bg: "gray.800", borderColor: "gray.700", boxShadow: "none" }}
     >
       <Box
         position="absolute"
@@ -64,17 +65,18 @@ function StatCard({
         h="3px"
         w="100%"
         bg={`${colorScheme}.400`}
+        _dark={{ bg: `${colorScheme}.300`, boxShadow: `0 0 10px var(--chakra-colors-${colorScheme}-400)` }}
       />
       <HStack justify="space-between" align="flex-start">
         <VStack align="flex-start" spacing={1}>
-          <Text fontSize="xs" color="gray.500" fontWeight="medium">
+          <Text fontSize="xs" color="text.muted" fontWeight="semibold">
             {label}
           </Text>
           <Text fontSize="2xl" fontWeight="extrabold" lineHeight="1">
             {value.toLocaleString("en-US")}
           </Text>
           {subtext && (
-            <Text fontSize="xs" color="gray.400">
+            <Text fontSize="xs" color="text.subtle">
               {subtext}
             </Text>
           )}
@@ -87,11 +89,12 @@ function StatCard({
           h={10}
           borderRadius="lg"
           bg={`${colorScheme}.50`}
-          _dark={{ bg: `${colorScheme}.900`, opacity: 0.6 } as any}
+          // Dark mode: a faint glow of the category colour instead of a muddy dark tile
+          _dark={{ bg: `color-mix(in srgb, var(--chakra-colors-${colorScheme}-400) 16%, transparent)` }}
           align="center"
           justify="center"
         >
-          <Icon as={icon} boxSize={5} color={`${colorScheme}.500`} />
+          <Icon as={icon} boxSize={5} color={`${colorScheme}.500`} _dark={{ color: `${colorScheme}.300` }} />
         </Flex>
       </HStack>
     </Box>
@@ -116,7 +119,7 @@ function StatusRow({
         {label}
       </Text>
       <Progress value={pct} size="sm" flex={1} borderRadius="full" colorScheme={color} />
-      <Text fontSize="xs" color="gray.500" minW="55px" textAlign="end">
+      <Text fontSize="xs" color="text.muted" minW="55px" textAlign="end">
         {count} ({pct}%)
       </Text>
     </HStack>
@@ -192,7 +195,6 @@ export function DashboardPage() {
           // Phones/tablets already have intake as the big middle button of the bottom bar
           <Button
             display={{ base: "none", lg: "inline-flex" }}
-            size="sm"
             colorScheme="brand"
             leftIcon={<FiPlus />}
             onClick={() => navigate("/repair-orders/create")}
@@ -297,10 +299,10 @@ export function DashboardPage() {
             <StatusRow label={t("repairOrders.status.DELIVERED")} count={stats.delivered} total={total} color="gray" />
             <Divider />
             <HStack justify="space-between">
-              <Text fontSize="xs" color="gray.500">
+              <Text fontSize="xs" color="text.muted">
                 {t("dashboard.archived")}: {stats.archived}
               </Text>
-              <Text fontSize="xs" color="gray.500">
+              <Text fontSize="xs" color="text.muted">
                 {t("dashboard.cancelled")}: {stats.cancelled}
               </Text>
             </HStack>
@@ -311,14 +313,14 @@ export function DashboardPage() {
         <VStack spacing={6} align="stretch">
           <Section title={t("dashboard.needsAttention")}>
             <VStack spacing={3} align="stretch">
-              <HStack justify="space-between" p={3} bg="orange.50" _dark={{ bg: "orange.900" } as any} borderRadius="lg">
+              <HStack justify="space-between" p={3} bg="orange.50" borderWidth="1px" borderColor="orange.100" _dark={{ bg: "color-mix(in srgb, var(--chakra-colors-orange-400) 12%, transparent)", borderColor: "color-mix(in srgb, var(--chakra-colors-orange-400) 30%, transparent)" }} borderRadius="lg">
                 <HStack>
                   <Icon as={FiAlertCircle} color="orange.500" />
                   <VStack align="flex-start" spacing={0}>
                     <Text fontSize="sm" fontWeight="bold">
                       {t("dashboard.attentionCount", { count: needsAttention })}
                     </Text>
-                    <Text fontSize="xs" color="gray.500">
+                    <Text fontSize="xs" color="text.muted">
                       {t("dashboard.attentionHint")}
                     </Text>
                   </VStack>
@@ -333,7 +335,7 @@ export function DashboardPage() {
                   <Text fontSize="lg" fontWeight="bold">
                     {stats.waitingCustomerApproval}
                   </Text>
-                  <Text fontSize="xs" color="gray.500" noOfLines={1}>
+                  <Text fontSize="xs" color="text.muted" noOfLines={1}>
                     {t("repairOrders.status.WAITING_CUSTOMER_APPROVAL")}
                   </Text>
                 </Box>
@@ -341,7 +343,7 @@ export function DashboardPage() {
                   <Text fontSize="lg" fontWeight="bold">
                     {stats.waitingForParts}
                   </Text>
-                  <Text fontSize="xs" color="gray.500" noOfLines={1}>
+                  <Text fontSize="xs" color="text.muted" noOfLines={1}>
                     {t("repairOrders.status.WAITING_FOR_PARTS")}
                   </Text>
                 </Box>
@@ -349,7 +351,7 @@ export function DashboardPage() {
                   <Text fontSize="lg" fontWeight="bold">
                     {stats.returnedForRework}
                   </Text>
-                  <Text fontSize="xs" color="gray.500" noOfLines={1}>
+                  <Text fontSize="xs" color="text.muted" noOfLines={1}>
                     {t("repairOrders.status.RETURNED_FOR_REWORK")}
                   </Text>
                 </Box>
@@ -401,7 +403,7 @@ export function DashboardPage() {
         }
       >
         {recentOrders.length === 0 ? (
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="text.muted">
             {t("repairOrders.table.noData")}
           </Text>
         ) : (
@@ -412,13 +414,13 @@ export function DashboardPage() {
                   <Text fontSize="sm" fontWeight="bold">
                     {o.orderNumber}
                   </Text>
-                  <Text fontSize="xs" color="gray.500">
+                  <Text fontSize="xs" color="text.muted">
                     {o.customer.fullName} • {o.printer?.brand} {o.printer?.model ?? ""}
                   </Text>
                 </VStack>
                 <HStack spacing={2}>
                   <StatusBadge status={o.status} />
-                  <Text fontSize="xs" color="gray.400" display={{ base: "none", md: "block" }}>
+                  <Text fontSize="xs" color="text.subtle" display={{ base: "none", md: "block" }}>
                     {new Date(o.receivedAt).toLocaleDateString("en-GB")}
                   </Text>
                 </HStack>

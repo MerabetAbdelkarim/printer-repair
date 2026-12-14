@@ -25,6 +25,7 @@ export function SidebarContent({ onNavigate, hidePaths = [], variant = "sidebar"
   const { colorMode } = useColorMode();
   const isSheet = variant === "sheet";
   const divider = colorMode === "dark" ? "gray.700" : "gray.200";
+  const isDark = colorMode === "dark";
 
   const isActive = (path: string) => location.pathname.startsWith(path);
 
@@ -49,16 +50,31 @@ export function SidebarContent({ onNavigate, hidePaths = [], variant = "sidebar"
         {navItems
           .filter((item) => item.show && !hidePaths.includes(item.path))
           .map((item) => (
+            // Same language as the phone's bottom bar: soft capsule, brand text and a bar on the start edge.
+            // No solid fill and no focus ring after a click (the ring stays for keyboard users)
             <Button
               key={item.path}
               as={RouterLink}
               to={item.path}
-              variant={isActive(item.path) ? "solid" : "ghost"}
-              colorScheme={isActive(item.path) ? "brand" : "gray"}
+              aria-current={isActive(item.path) ? "page" : undefined}
+              variant="ghost"
+              position="relative"
               justifyContent="flex-start"
               leftIcon={<item.icon />}
               size="md"
               px={4}
+              fontWeight={isActive(item.path) ? "semibold" : "medium"}
+              color={isActive(item.path) ? (isDark ? "brand.300" : "brand.600") : isDark ? "gray.300" : "gray.600"}
+              bg={isActive(item.path) ? (isDark ? "#0B2C4D" : "#E0F2FE") : "transparent"}
+              _hover={{ bg: isActive(item.path) ? (isDark ? "#0B2C4D" : "#E0F2FE") : isDark ? "whiteAlpha.100" : "gray.100" }}
+              _active={{ bg: isDark ? "#0B2C4D" : "#E0F2FE" }}
+              _focus={{ boxShadow: "none" }}
+              _focusVisible={{ boxShadow: "outline" }}
+              _before={
+                isActive(item.path)
+                  ? { content: '""', position: "absolute", insetInlineStart: 0, top: "8px", bottom: "8px", w: "3px", borderRadius: "full", bg: isDark ? "brand.400" : "brand.500" }
+                  : undefined
+              }
               onClick={onNavigate}
             >
               {item.label}

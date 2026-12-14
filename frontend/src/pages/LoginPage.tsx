@@ -86,10 +86,17 @@ export function LoginPage() {
   };
 
   return (
-    <Container maxW="sm" centerContent minH="100vh" justifyContent="center">
+    <Container
+      maxW="sm"
+      centerContent
+      justifyContent="center"
+      py={4}
+      // 100vh on a phone counts the hidden address bar too, so the page scrolled; dvh is the height actually visible
+      sx={{ minHeight: "100vh", "@supports (min-height: 100dvh)": { minHeight: "100dvh" } }}
+    >
       <Box
         w="full"
-        p={8}
+        p={{ base: 6, md: 8 }}
         bg={colorMode === "dark" ? "gray.800" : "white"}
         borderRadius="xl"
         boxShadow="lg"
