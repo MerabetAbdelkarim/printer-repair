@@ -25,7 +25,8 @@ import {
   FiPlus,
   FiActivity,
   FiInbox,
-  FiSettings,
+  FiBookOpen,
+  FiPrinter,
 } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { repairOrderService } from "../services";
@@ -51,7 +52,7 @@ function StatCard({
       borderWidth="1px"
       borderColor="gray.100"
       borderRadius="xl"
-      p={5}
+      p={{ base: 3.5, sm: 5 }}
       position="relative"
       overflow="hidden"
       _dark={{ bg: "gray.800", borderColor: "gray.700" }}
@@ -78,7 +79,10 @@ function StatCard({
             </Text>
           )}
         </VStack>
+        {/* Two cards share a phone row, so the icon gives its room to the number */}
         <Flex
+          display={{ base: "none", sm: "flex" }}
+          flexShrink={0}
           w={10}
           h={10}
           borderRadius="lg"
@@ -199,7 +203,7 @@ export function DashboardPage() {
       />
 
       {/* KPI Cards */}
-      <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={4} mb={6}>
+      <SimpleGrid columns={{ base: 2, lg: 4 }} spacing={{ base: 3, md: 4 }} mb={{ base: 3, md: 6 }}>
         <StatCard
           label={t("dashboard.kpi.total")}
           value={stats.total}
@@ -231,7 +235,7 @@ export function DashboardPage() {
         />
       </SimpleGrid>
 
-      <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={4} mb={6}>
+      <SimpleGrid columns={{ base: 2, lg: 4 }} spacing={{ base: 3, md: 4 }} mb={{ base: 3, md: 6 }}>
         <StatCard
           label={t("repairOrders.status.TESTING")}
           value={stats.testing}
@@ -365,21 +369,21 @@ export function DashboardPage() {
           <Section title={t("dashboard.quickActions")}>
             <SimpleGrid columns={2} spacing={3}>
               <Button
-                size="sm"
+                size="sm" h={{ base: 10, md: 8 }}
                 colorScheme="brand"
                 leftIcon={<FiPlus />}
                 onClick={() => navigate("/repair-orders/create")}
               >
                 {t("dashboard.newOrder")}
               </Button>
-              <Button size="sm" variant="outline" leftIcon={<FiInbox />} onClick={() => navigate("/customers")}>
+              <Button size="sm" h={{ base: 10, md: 8 }} variant="outline" leftIcon={<FiBookOpen />} onClick={() => navigate("/customers")}>
                 {t("nav.customers")}
               </Button>
-              <Button size="sm" variant="outline" leftIcon={<FiSettings />} onClick={() => navigate("/printers")}>
+              <Button size="sm" h={{ base: 10, md: 8 }} variant="outline" leftIcon={<FiPrinter />} onClick={() => navigate("/printers")}>
                 {t("nav.printers")}
               </Button>
-              <Button size="sm" variant="ghost" leftIcon={<FiActivity />} onClick={() => navigate("/repair-orders")}>
-                {t("repairOrders.boardView")}
+              <Button size="sm" h={{ base: 10, md: 8 }} variant="outline" leftIcon={<FiTool />} onClick={() => navigate("/repair-orders")}>
+                {t("nav.repairOrders")}
               </Button>
             </SimpleGrid>
           </Section>

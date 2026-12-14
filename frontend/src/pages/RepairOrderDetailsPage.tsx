@@ -1,5 +1,5 @@
 import {
-  Box, Text, VStack, HStack, SimpleGrid, Link,
+  Box, Text, VStack, HStack, SimpleGrid, Button,
 } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link as RouterLink } from "react-router-dom";
@@ -11,7 +11,9 @@ import { useTranslation } from "react-i18next";
 import { LoadingState, ErrorState, Section, InfoRow, BackButton } from "../components/ui";
 
 export function RepairOrderDetailsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // "Forward" points left in Arabic
+  const arrow = i18n.dir() === "rtl" ? "←" : "→";
   const { id } = useParams<{ id: string }>();
 
   const { data: order, isLoading, isError, error } = useQuery<RepairOrder>({
@@ -53,7 +55,7 @@ export function RepairOrderDetailsPage() {
         </Section>
 
         {order.printer && (
-          <Section title={<Link as={RouterLink} to={`/printers/${order.printer.id}`} color="brand.500">{t("repairOrders.printerInfo")} →</Link>}>
+          <Section title={t("repairOrders.printerInfo")}>
             <SimpleGrid columns={2} spacing={4}>
               <InfoRow label={t("repairOrderForm.brandLabel")} value={order.printer.brand} />
               <InfoRow label={t("repairOrderForm.modelLabel")} value={order.printer.model} />
@@ -61,6 +63,10 @@ export function RepairOrderDetailsPage() {
               {order.printer.printerType && <InfoRow label={t("repairOrderForm.printerTypeLabel")} value={order.printer.printerType} />}
               {order.printer.color && <InfoRow label={t("repairOrderForm.colorLabel")} value={order.printer.color} />}
             </SimpleGrid>
+            {/* A real button: a coloured title alone did not read as something to tap */}
+            <Button as={RouterLink} to={`/printers/${order.printer.id}`} variant="outline" colorScheme="brand" w={{ base: "full", md: "auto" }} mt={4}>
+              {t("repairOrders.openPrinter")} {arrow}
+            </Button>
           </Section>
         )}
 

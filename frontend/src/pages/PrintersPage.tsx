@@ -77,7 +77,7 @@ export function PrintersPage() {
     () => [
       {
         key: "customer",
-        label: t("customers.table.fullName"),
+        label: t("repairOrders.table.customer"),
         sortable: false,
         render: (p) => <Text fontSize="sm">{p.customer.fullName}</Text>,
       },

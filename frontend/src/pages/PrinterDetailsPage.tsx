@@ -1,15 +1,17 @@
-import { Box, Text, VStack, HStack, SimpleGrid, Badge, IconButton, Tooltip, Button } from "@chakra-ui/react";
+import { Box, Text, VStack, HStack, SimpleGrid, Badge, Button, Flex, Icon } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useNavigate } from "react-router-dom";
 import { printerService } from "../services";
 import { useTranslation } from "react-i18next";
-import { FiTool, FiChevronRight } from "react-icons/fi";
+import { FiTool, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { LoadingState, ErrorState, Section, InfoRow, StatusBadge, EmptyState, BackButton } from "../components/ui";
 import { PhoneActions } from "../components/PhoneActions";
 import { useColorMode } from "@chakra-ui/react";
 
 export function PrinterDetailsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // "Open" points forward: left in Arabic, right in English
+  const Chevron = i18n.dir() === "rtl" ? FiChevronLeft : FiChevronRight;
   const { colorMode } = useColorMode();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -58,114 +60,76 @@ export function PrinterDetailsPage() {
         {(!printer.repairOrders || printer.repairOrders.length === 0) ? (
           <EmptyState message={t("printers.noRepairHistory")} />
         ) : (
-          <VStack spacing={4} align="stretch">
-            {printer.repairOrders.map((order, index) => {
-              const statusColor = order.status;
-              return (
-                <Box
-                  key={order.id}
-                  position="relative"
-                  pl={6}
-                  _before={index < printer.repairOrders.length - 1 ? {
-                    content: '""',
-                    position: "absolute",
-                    left: "8px",
-                    top: "24px",
-                    bottom: "-16px",
-                    width: "2px",
-                    bg: borderColor,
-                  } : undefined}
-                >
-                  <HStack align="start" spacing={4}>
-                    <Box
-                      mt={1}
-                      w={4}
-                      h={4}
-                      borderRadius="full"
-                      bg={statusColor}
-                      flexShrink={0}
-                      position="absolute"
-                      left={0}
-                      top={1}
-                    />
-                    <Box flex={1}>
-                      <HStack justify="space-between" mb={1}>
-                        <HStack>
-                          <Text fontWeight="bold" fontSize="md" fontFamily="mono">
-                            {order.orderNumber}
-                          </Text>
-                          <StatusBadge status={order.status} />
-                        </HStack>
-                        <HStack>
-                          <Text fontSize="xs" color={mutedFg}>
-                            {new Date(order.receivedAt).toLocaleDateString()}
-                          </Text>
-                          <Tooltip label={t("repairOrders.view")}>
-                            <IconButton
-                              aria-label={t("repairOrders.view")}
-                              icon={<FiChevronRight />}
-                              size="xs"
-                              h={{ base: 10, md: 6 }}
-                              minW={{ base: 10, md: 6 }}
-                              variant="ghost"
-                              onClick={() => navigate(`/repair-orders/${order.id}`)}
-                            />
-                          </Tooltip>
-                        </HStack>
-                      </HStack>
-
-                      <Box p={3} bg={timelineBg} borderRadius="md" fontSize="sm">
-                        {order.createdByUser && (
-                          <Text fontSize="xs" color={mutedFg} mb={2}>
-                            {t("repairOrders.table.technician")}: {order.createdByUser.fullName}
-                          </Text>
-                        )}
-                        {order.customerProblem && (
-                          <Box mb={2}>
-                            <Text fontWeight="bold" fontSize="xs" color={mutedFg}>
-                              {t("repairOrderForm.customerProblemLabel")}:
-                            </Text>
-                            <Text>{order.customerProblem}</Text>
-                          </Box>
-                        )}
-                        {order.diagnosis && (
-                          <Box mb={2}>
-                            <Text fontWeight="bold" fontSize="xs" color={mutedFg}>
-                              {t("repairOrders.diagnosis")}:
-                            </Text>
-                            <Text>{order.diagnosis}</Text>
-                          </Box>
-                        )}
-                        {order.partsReplaced && (
-                          <Box mb={2}>
-                            <Text fontWeight="bold" fontSize="xs" color={mutedFg}>
-                              {t("repairOrders.partsReplaced")}:
-                            </Text>
-                            <Text>{order.partsReplaced}</Text>
-                          </Box>
-                        )}
-                        {order.technicianNotes && (
-                          <Box mb={2}>
-                            <Text fontWeight="bold" fontSize="xs" color={mutedFg}>
-                              {t("repairOrderForm.technicianNotesLabel")}:
-                            </Text>
-                            <Text>{order.technicianNotes}</Text>
-                          </Box>
-                        )}
-                        {order.notes && (
-                          <Box>
-                            <Text fontWeight="bold" fontSize="xs" color={mutedFg}>
-                              {t("repairOrderForm.notesLabel")}:
-                            </Text>
-                            <Text>{order.notes}</Text>
-                          </Box>
-                        )}
-                      </Box>
-                    </Box>
+          <VStack spacing={3} align="stretch">
+            {/* Each entry is one big button that opens the order, so it is obvious it can be tapped */}
+            {printer.repairOrders.map((order) => (
+              <Box
+                key={order.id}
+                as="button"
+                type="button"
+                onClick={() => navigate(`/repair-orders/${order.id}`)}
+                textAlign="start"
+                w="full"
+                p={3}
+                borderWidth="1px"
+                borderColor={borderColor}
+                borderRadius="lg"
+                transition="background 0.15s, border-color 0.15s"
+                _hover={{ bg: timelineBg, borderColor: "brand.300" }}
+                _active={{ bg: timelineBg }}
+              >
+                <Flex justify="space-between" align="center" gap={2} flexWrap="wrap">
+                  <HStack spacing={2}>
+                    <Text fontWeight="bold" fontSize="md" fontFamily="mono">{order.orderNumber}</Text>
+                    <StatusBadge status={order.status} />
                   </HStack>
+                  <Text fontSize="xs" color={mutedFg}>{new Date(order.receivedAt).toLocaleDateString()}</Text>
+                </Flex>
+
+                <Box mt={2} p={3} bg={timelineBg} borderRadius="md" fontSize="sm">
+                  {order.createdByUser && (
+                    <Text fontSize="xs" color={mutedFg}>
+                      {t("repairOrders.table.technician")}: {order.createdByUser.fullName}
+                    </Text>
+                  )}
+                    {order.customerProblem && (
+                      <Box mt={2}>
+                        <Text fontWeight="bold" fontSize="xs" color={mutedFg}>{t("repairOrderForm.customerProblemLabel")}:</Text>
+                        <Text>{order.customerProblem}</Text>
+                      </Box>
+                    )}
+                    {order.diagnosis && (
+                      <Box mt={2}>
+                        <Text fontWeight="bold" fontSize="xs" color={mutedFg}>{t("repairOrders.diagnosis")}:</Text>
+                        <Text>{order.diagnosis}</Text>
+                      </Box>
+                    )}
+                    {order.partsReplaced && (
+                      <Box mt={2}>
+                        <Text fontWeight="bold" fontSize="xs" color={mutedFg}>{t("repairOrders.partsReplaced")}:</Text>
+                        <Text>{order.partsReplaced}</Text>
+                      </Box>
+                    )}
+                    {order.technicianNotes && (
+                      <Box mt={2}>
+                        <Text fontWeight="bold" fontSize="xs" color={mutedFg}>{t("repairOrderForm.technicianNotesLabel")}:</Text>
+                        <Text>{order.technicianNotes}</Text>
+                      </Box>
+                    )}
+                    {order.notes && (
+                      <Box mt={2}>
+                        <Text fontWeight="bold" fontSize="xs" color={mutedFg}>{t("repairOrderForm.notesLabel")}:</Text>
+                        <Text>{order.notes}</Text>
+                      </Box>
+                    )}
                 </Box>
-              );
-            })}
+
+                <HStack mt={2} spacing={1} color="brand.500" fontSize="sm" fontWeight="semibold">
+                  <Text>{t("printers.openOrder")}</Text>
+                  <Icon as={Chevron} />
+                </HStack>
+              </Box>
+            ))}
           </VStack>
         )}
       </Section>

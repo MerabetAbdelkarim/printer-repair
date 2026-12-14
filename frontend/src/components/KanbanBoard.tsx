@@ -369,7 +369,8 @@ export function KanbanBoard({
   onStatusChange,
 }: KanbanBoardProps) {
   const toast = useToast();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const arrow = i18n.dir() === "rtl" ? "←" : "→"; // "to" points left in Arabic
   const { colorMode } = useColorMode();
   const [activeOrder, setActiveOrder] = useState<RepairOrder | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -430,7 +431,7 @@ export function KanbanBoard({
         if (!validNextStatuses || !validNextStatuses.includes(targetStatus)) {
           toast({
             title: t("repairOrders.toast.invalidTransition"),
-            description: `${t(statusLabelKey(draggedOrder.status))} → ${t(statusLabelKey(targetStatus))}`,
+            description: `${t(statusLabelKey(draggedOrder.status))} ${arrow} ${t(statusLabelKey(targetStatus))}`,
             status: "warning",
             duration: 3000,
           });

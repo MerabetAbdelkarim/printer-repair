@@ -34,7 +34,9 @@ interface OrderDrawerProps {
 }
 
 export function OrderDrawer({ isOpen, onClose, order, isAdmin, onEdit, onDelete, isLoading, onStatusChanged }: OrderDrawerProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // "Forward" points left in Arabic
+  const arrow = i18n.dir() === "rtl" ? "←" : "→";
   const { colorMode } = useColorMode();
 
   const mutedFg = colorMode === "dark" ? "gray.400" : "gray.500";
@@ -143,7 +145,7 @@ export function OrderDrawer({ isOpen, onClose, order, isAdmin, onEdit, onDelete,
                     <Field label={t("repairOrderForm.colorLabel")} value={order.printer.color} />
                     <Box gridColumn="span 2">
                       <Link as={RouterLink} to={`/printers/${order.printer.id}`} color="brand.500" fontSize="sm">
-                        {t("printers.viewDetails")} →
+                        {t("printers.viewDetails")} {arrow}
                       </Link>
                     </Box>
                   </SimpleGrid>

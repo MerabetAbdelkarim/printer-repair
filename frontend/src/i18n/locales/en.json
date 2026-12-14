@@ -560,5 +560,7 @@
   "logoutConfirm.title": "Log out",
   "logoutConfirm.body": "Are you sure you want to log out?",
   "repairOrders.table.printer": "Printer",
-  "invoices.downloadPdf": "Download PDF"
+  "invoices.downloadPdf": "Download PDF",
+  "printers.openOrder": "View order",
+  "repairOrders.openPrinter": "View printer"
 }

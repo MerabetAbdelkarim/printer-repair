@@ -560,5 +560,7 @@
   "logoutConfirm.title": "تسجيل الخروج",
   "logoutConfirm.body": "هل أنت متأكد من الخروج؟",
   "repairOrders.table.printer": "الطابعة",
-  "invoices.downloadPdf": "تحميل PDF"
+  "invoices.downloadPdf": "تحميل PDF",
+  "printers.openOrder": "عرض الأمر",
+  "repairOrders.openPrinter": "عرض الطابعة"
 }
